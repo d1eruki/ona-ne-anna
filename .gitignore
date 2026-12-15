@@ -1,0 +1,17 @@
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
+dist/
+refs/
+.vite/
+.cache/
+coverage/
+*.log
+.env*
+!.env.example
+*.local
+*.pem
+*.key
+/todo.md
