@@ -52,15 +52,6 @@ for (const { type, sourceValue } of candidates) {
     type,
     sourceValue,
     ...locationFor(section),
-    label: portrait
-      ? "Автопортрет"
-      : folder === "decor"
-        ? name === "left-hand"
-          ? "Рука"
-          : "Портрет"
-        : name === "cover"
-          ? "Обложка"
-          : `Кадр ${name.split("-").at(-1)}`,
   });
 }
 generateContentManifest({ root, fields, sources: [] });

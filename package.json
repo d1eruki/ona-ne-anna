@@ -1,6 +1,6 @@
 {
   "name": "ona-ne-anna",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,7 @@
     "prebuild": "npm run content"
   },
   "devDependencies": {
-    "@d1eruki/content-manifest": "0.2.2",
+    "@d1eruki/content-manifest": "0.2.3",
     "@fontsource-variable/golos-text": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "lighthouse": "^13.8.0",
