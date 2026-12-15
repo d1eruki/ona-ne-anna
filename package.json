@@ -1,0 +1,28 @@
+{
+  "name": "ona-ne-anna",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "format": "prettier --write index.html src README.md package.json vite.config.js",
+    "check": "prettier --check index.html src README.md package.json vite.config.js",
+    "lighthouse": "lighthouse http://localhost:5173/ --chrome-flags=--headless --output=json --output-path=stdout",
+    "content": "node scripts/generate-content-manifest.mjs",
+    "prebuild": "npm run content"
+  },
+  "devDependencies": {
+    "@d1eruki/content-manifest": "0.2.2",
+    "@fontsource-variable/golos-text": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "lighthouse": "^13.8.0",
+    "ona-gothic": "github:d1eruki/ONAGothic#v0.1.1",
+    "parse5": "8.1.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.3",
+    "vite-imagetools": "^12.0.2"
+  }
+}

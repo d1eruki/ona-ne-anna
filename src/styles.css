@@ -1,0 +1,353 @@
+@import "tailwindcss";
+@theme {
+  --color-ink: #19191b;
+  --color-decor: #303033;
+  --color-paper: #f4f3ef;
+  --font-sans: "Golos Text Variable", sans-serif;
+  --font-gothic: "ONA Gothic", serif;
+}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    background: url("../assets/images/decor/grain.svg") repeat;
+    opacity: 0.06;
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+  button {
+    cursor: pointer;
+  }
+  a,
+  button {
+    transition: opacity 0.25s;
+  }
+  a:hover,
+  button[data-step]:hover {
+    opacity: 0.66;
+  }
+  picture,
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  h2 {
+    @apply font-gothic font-normal leading-none text-[clamp(4rem,8vw,11rem)];
+  }
+}
+@utility label {
+  @apply uppercase font-bold tracking-wide text-[clamp(.7rem,1vw,1.05rem)];
+}
+header.away:not(:has(:focus-visible)) {
+  transform: translateY(-105%);
+}
+header a {
+  color: white;
+}
+.poster {
+  height: max(100svh, 32rem);
+}
+.poster::before,
+.poster::after,
+.wing::before {
+  content: "";
+  position: absolute;
+  background: var(--color-decor);
+  pointer-events: none;
+}
+.poster::before,
+.poster::after {
+  z-index: -1;
+  width: min(34vw, 55svh);
+  aspect-ratio: 1008 / 942;
+  top: 30%;
+  mask:
+    linear-gradient(black 58%, transparent 99%),
+    url("../assets/images/decor/angel-body.svg") center / contain no-repeat;
+  mask-mode: alpha, luminance;
+  mask-composite: intersect;
+  transform: rotate(14deg);
+  animation: sway 7s ease-in-out infinite alternate;
+}
+.poster::before {
+  left: max(-10vw, -16svh);
+}
+.poster::after {
+  right: max(-10vw, -16svh);
+  scale: -1 1;
+  animation-delay: -2s;
+}
+.cover {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  height: min(90%, 85vw);
+  bottom: 0;
+  aspect-ratio: 4/3;
+}
+.hero-portrait {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 85%;
+  animation: breathe 6s ease-in-out infinite;
+  mask-image: linear-gradient(#000 67%, transparent 99%);
+  filter: contrast(1.1);
+}
+.hero-portrait picture {
+  position: absolute;
+  inset: 0;
+}
+.hero-portrait picture:first-child {
+  /* Keep the cut edge of the sleeve tucked behind the jacket. */
+  translate: -0.22% 0.48%;
+  transform-origin: 63% 45%;
+  animation: phone 8s ease-in-out infinite;
+}
+@keyframes breathe {
+  44% {
+    transform: translateY(-0.55%) scale(1.012, 1.017);
+  }
+}
+@keyframes phone {
+  0%,
+  100% {
+    transform: rotate(-0.65deg);
+  }
+  50% {
+    transform: rotate(1.35deg);
+  }
+}
+.wing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wing::before {
+  width: 32%;
+  aspect-ratio: 665 / 1148;
+  top: 1%;
+  left: 12%;
+  mask: url("../assets/images/decor/angel-wing.svg") center / contain no-repeat;
+  transform-origin: 88% 80%;
+  animation: wing 5.6s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(12deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes wing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+#portfolio h2 {
+  color: var(--color-decor);
+}
+.strip img {
+  filter: grayscale(1);
+  transition: filter 0.4s;
+}
+.strip button:focus-visible img {
+  filter: none;
+}
+@media (hover: hover) {
+  .strip button:hover img {
+    filter: none;
+  }
+}
+h1 {
+  font-size: min(23vw, 30svh);
+  bottom: 1.5rem;
+  line-height: 1.36;
+}
+.strip {
+  height: 52vw;
+  cursor: grab;
+}
+.strip button {
+  position: absolute;
+  width: 13vw;
+  aspect-ratio: 3/4;
+  top: 50%;
+  left: 50%;
+  transform: translate(
+    calc(-50% + var(--distance) * 94%),
+    calc(-50% - var(--distance) * 19%)
+  );
+  cursor: zoom-in;
+}
+.strip span {
+  display: block;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  transform: perspective(65vw) rotateY(-38deg);
+  transition: transform 0.44s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.strip button:active {
+  cursor: grabbing;
+}
+.strip img {
+  object-position: 50% 30%;
+}
+@media (hover: hover) {
+  .strip button {
+    transition: translate 0.44s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .strip.expanded button {
+    translate: calc(var(--push) * 39%) 0;
+  }
+  .strip.expanded button:hover {
+    z-index: 2;
+  }
+  .strip.expanded button:hover span {
+    transform: translateY(calc(var(--distance) * 11%)) perspective(65vw)
+      rotateY(0deg) scale(1.46);
+    pointer-events: auto;
+  }
+}
+.genres button {
+  @apply whitespace-nowrap font-bold uppercase text-[clamp(.65rem,3.25vw,1.5rem)] py-2;
+}
+.genres button[aria-pressed="false"] {
+  opacity: 0.53;
+}
+.genres button:hover {
+  opacity: 1;
+}
+.lightbox picture img {
+  object-fit: contain;
+}
+#about p {
+  @apply text-neutral-400;
+}
+[data-highlight] {
+  transition: color 320ms ease-out;
+}
+[data-highlight].lit {
+  color: var(--color-paper);
+}
+#prices li {
+  @apply grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 py-5;
+}
+#prices li span {
+  @apply text-xl font-semibold tracking-tight md:text-[clamp(1.25rem,2vw,2.5rem)];
+}
+#prices small {
+  @apply row-start-2 text-sm text-neutral-400 md:text-base;
+}
+#prices b {
+  @apply col-start-2 row-span-2 row-start-1 whitespace-nowrap font-bold tracking-tight text-[clamp(1.4rem,2.6vw,3.5rem)] leading-none;
+}
+#prices dd {
+  @apply text-right tabular-nums;
+}
+.price-image {
+  mask-image: linear-gradient(black 53%, #0004);
+}
+.price-image img {
+  object-position: 50% 35%;
+}
+dialog::backdrop {
+  background: transparent;
+}
+@media (6/5 < aspect-ratio < 3/2) {
+  .wing::before {
+    width: 28%;
+    left: 16%;
+    top: 4%;
+  }
+  .poster::before,
+  .poster::after {
+    top: 35%;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .poster::before,
+  .poster::after {
+    top: max(7rem, 52% - 63vw);
+    width: min(39vw, 36svh);
+  }
+}
+@media (min-width: 48rem) and (max-aspect-ratio: 6/5) {
+  .cover {
+    top: 52%;
+    translate: -50% -50%;
+  }
+}
+@media (width<48rem) {
+  .cover {
+    height: auto;
+    width: min(156vw, 105svh);
+    bottom: auto;
+    top: 54%;
+    translate: -50% -50%;
+  }
+
+  .wing::before {
+    width: 22%;
+    left: 23%;
+    top: 14%;
+  }
+  h1 {
+    font-size: min(25vw, 30svh);
+    bottom: 3.5rem;
+  }
+  .strip {
+    height: max(24rem, 100vw);
+  }
+  .strip button {
+    width: 31vw;
+  }
+  .strip span {
+    transform: perspective(150vw) rotateY(-28deg);
+  }
+}
+@media (max-height: 32rem) and (orientation: landscape) {
+  .poster {
+    height: 100svh;
+  }
+  .poster .cover {
+    top: auto;
+    bottom: 0;
+    height: 80%;
+    width: auto;
+    translate: -50% 0;
+  }
+  .poster h1 {
+    bottom: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

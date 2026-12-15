@@ -1,0 +1,920 @@
+{
+  "schemaVersion": 1,
+  "fields": [
+    {
+      "key": "ru.home.header.logo",
+      "section": "Шапка",
+      "landmark": "header",
+      "type": "text",
+      "value": "ona",
+      "sourceValue": "ona"
+    },
+    {
+      "key": "ru.home.header.portfolio",
+      "section": "Шапка",
+      "landmark": "header",
+      "type": "text",
+      "value": "Портфолио",
+      "sourceValue": "Портфолио"
+    },
+    {
+      "key": "ru.home.header.about",
+      "section": "Шапка",
+      "landmark": "header",
+      "type": "text",
+      "value": "Обо мне",
+      "sourceValue": "Обо мне"
+    },
+    {
+      "key": "ru.home.header.prices",
+      "section": "Шапка",
+      "landmark": "header",
+      "type": "text",
+      "value": "Цены",
+      "sourceValue": "Цены"
+    },
+    {
+      "key": "ru.home.header.contacts",
+      "section": "Шапка",
+      "landmark": "header",
+      "type": "text",
+      "value": "Контакты",
+      "sourceValue": "Контакты"
+    },
+    {
+      "key": "ru.home.header.book",
+      "section": "Шапка",
+      "landmark": "header",
+      "type": "text",
+      "value": "Записаться",
+      "sourceValue": "Записаться"
+    },
+    {
+      "key": "ru.home.hero.title",
+      "section": "Главная",
+      "group": "Первый экран",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Портфолио",
+      "sourceValue": "Портфолио"
+    },
+    {
+      "key": "ru.home.hero.name",
+      "section": "Главная",
+      "group": "Первый экран",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Анна Михайлова",
+      "sourceValue": "Анна Михайлова"
+    },
+    {
+      "key": "ru.home.hero.role",
+      "section": "Главная",
+      "group": "Первый экран",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Фотограф",
+      "sourceValue": "Фотограф"
+    },
+    {
+      "key": "ru.home.portfolio.title",
+      "section": "Главная",
+      "group": "Портфолио",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Портфолио",
+      "sourceValue": "Портфолио"
+    },
+    {
+      "key": "ru.home.portfolio.studio",
+      "section": "Главная",
+      "group": "Портфолио",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Студия",
+      "sourceValue": "Студия"
+    },
+    {
+      "key": "ru.home.portfolio.pregnancy",
+      "section": "Главная",
+      "group": "Портфолио",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Беременность",
+      "sourceValue": "Беременность"
+    },
+    {
+      "key": "ru.home.portfolio.outside",
+      "section": "Главная",
+      "group": "Портфолио",
+      "pagePath": "/",
+      "type": "text",
+      "value": "На локации",
+      "sourceValue": "На локации"
+    },
+    {
+      "key": "ru.home.about.title",
+      "section": "Главная",
+      "group": "Обо мне",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Обо мне",
+      "sourceValue": "Обо мне"
+    },
+    {
+      "key": "ru.home.about.intro",
+      "section": "Главная",
+      "group": "Обо мне",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Я Анна Михайлова. С 2014 года снимаю женские портреты в студии и на выезде.",
+      "sourceValue": "Я Анна Михайлова. С 2014 года снимаю женские портреты в студии и на выезде."
+    },
+    {
+      "key": "ru.home.about.experience",
+      "section": "Главная",
+      "group": "Обо мне",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Работала штатным фотографом в Buon Giorno и Daily Studio, была куратором курса Саши Бунаевой «Фотограф в стиле Vogue». В 2023 году провела выставку «Предвкушение красоты».",
+      "sourceValue": "Работала штатным фотографом в Buon Giorno и Daily Studio, была куратором курса Саши Бунаевой «Фотограф в стиле Vogue». В 2023 году провела выставку «Предвкушение красоты»."
+    },
+    {
+      "key": "ru.home.about.preparation",
+      "section": "Главная",
+      "group": "Обо мне",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Перед съёмкой мы вместе выберем место, образ и аксессуары. Организацию я возьму на себя.",
+      "sourceValue": "Перед съёмкой мы вместе выберем место, образ и аксессуары. Организацию я возьму на себя."
+    },
+    {
+      "key": "ru.home.prices.title",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Цены",
+      "sourceValue": "Цены"
+    },
+    {
+      "key": "ru.home.prices.included",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Подготовка к съёмке и все исходники в лёгкой обработке входят в стоимость.",
+      "sourceValue": "Подготовка к съёмке и все исходники в лёгкой обработке входят в стоимость."
+    },
+    {
+      "key": "ru.home.prices.shortDuration",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "30 минут",
+      "sourceValue": "30 минут"
+    },
+    {
+      "key": "ru.home.prices.shortRetouch",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "5 фото в ретуши",
+      "sourceValue": "5 фото в ретуши"
+    },
+    {
+      "key": "ru.home.prices.shortCost",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "7 000 ₽",
+      "sourceValue": "7 000 ₽"
+    },
+    {
+      "key": "ru.home.prices.standardDuration",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "1 час",
+      "sourceValue": "1 час"
+    },
+    {
+      "key": "ru.home.prices.standardRetouch",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "10 фото в ретуши",
+      "sourceValue": "10 фото в ретуши"
+    },
+    {
+      "key": "ru.home.prices.standardCost",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "10 000 ₽",
+      "sourceValue": "10 000 ₽"
+    },
+    {
+      "key": "ru.home.prices.extendedDuration",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "2 часа",
+      "sourceValue": "2 часа"
+    },
+    {
+      "key": "ru.home.prices.extendedRetouch",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "20 фото в ретуши",
+      "sourceValue": "20 фото в ретуши"
+    },
+    {
+      "key": "ru.home.prices.extendedCost",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "15 000 ₽",
+      "sourceValue": "15 000 ₽"
+    },
+    {
+      "key": "ru.home.prices.extra",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Оплачивается отдельно",
+      "sourceValue": "Оплачивается отдельно"
+    },
+    {
+      "key": "ru.home.prices.studio",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Аренда студии",
+      "sourceValue": "Аренда студии"
+    },
+    {
+      "key": "ru.home.prices.studioCost",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "1 500–3 000 ₽/час",
+      "sourceValue": "1 500–3 000 ₽/час"
+    },
+    {
+      "key": "ru.home.prices.makeup",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Макияж и укладка",
+      "sourceValue": "Макияж и укладка"
+    },
+    {
+      "key": "ru.home.prices.makeupCost",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "от 6 000 ₽",
+      "sourceValue": "от 6 000 ₽"
+    },
+    {
+      "key": "ru.home.prices.style",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Стилист или прокат одежды",
+      "sourceValue": "Стилист или прокат одежды"
+    },
+    {
+      "key": "ru.home.prices.styleCost",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "от 2 000 ₽",
+      "sourceValue": "от 2 000 ₽"
+    },
+    {
+      "key": "ru.home.prices.book",
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Обсудить съёмку",
+      "sourceValue": "Обсудить съёмку"
+    },
+    {
+      "key": "ru.home.contacts.brand",
+      "section": "Контакты",
+      "landmark": "footer",
+      "type": "text",
+      "value": "Ona Ne Anna",
+      "sourceValue": "Ona Ne Anna"
+    },
+    {
+      "key": "ru.home.contacts.title",
+      "section": "Контакты",
+      "landmark": "footer",
+      "type": "text",
+      "value": "Контакты",
+      "sourceValue": "Контакты"
+    },
+    {
+      "key": "ru.home.contacts.telegram",
+      "section": "Контакты",
+      "landmark": "footer",
+      "type": "text",
+      "value": "Telegram",
+      "sourceValue": "Telegram"
+    },
+    {
+      "key": "ru.home.contacts.vk",
+      "section": "Контакты",
+      "landmark": "footer",
+      "type": "text",
+      "value": "ВКонтакте",
+      "sourceValue": "ВКонтакте"
+    },
+    {
+      "key": "ru.home.contacts.top",
+      "section": "Контакты",
+      "landmark": "footer",
+      "type": "text",
+      "value": "Наверх",
+      "sourceValue": "Наверх"
+    },
+    {
+      "key": "ru.home.gallery.close",
+      "section": "Главная",
+      "group": "Просмотр фотографий",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Закрыть",
+      "sourceValue": "Закрыть"
+    },
+    {
+      "key": "ru.home.gallery.previous",
+      "section": "Главная",
+      "group": "Просмотр фотографий",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Назад",
+      "sourceValue": "Назад"
+    },
+    {
+      "key": "ru.home.gallery.next",
+      "section": "Главная",
+      "group": "Просмотр фотографий",
+      "pagePath": "/",
+      "type": "text",
+      "value": "Далее",
+      "sourceValue": "Далее"
+    },
+    {
+      "key": "image.home.about.portrait",
+      "section": "Главная",
+      "group": "Обо мне",
+      "label": "Автопортрет",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/decor/about-portrait.jpg",
+      "sourceValue": "assets/images/decor/about-portrait.jpg"
+    },
+    {
+      "key": "image.home.hero.handless-body",
+      "section": "Главная",
+      "group": "Первый экран",
+      "label": "Портрет",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/decor/hero-body.png",
+      "sourceValue": "assets/images/decor/hero-body.png"
+    },
+    {
+      "key": "image.home.hero.left-hand",
+      "section": "Главная",
+      "group": "Первый экран",
+      "label": "Рука",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/decor/hero-hand.png",
+      "sourceValue": "assets/images/decor/hero-hand.png"
+    },
+    {
+      "key": "image.home.outside.cover",
+      "section": "Главная",
+      "group": "На локации",
+      "label": "Обложка",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/outside/cover.jpg",
+      "sourceValue": "assets/images/outside/cover.jpg"
+    },
+    {
+      "key": "image.home.outside.outside-01",
+      "section": "Главная",
+      "group": "На локации",
+      "label": "Кадр 01",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/outside/outside-01.jpg",
+      "sourceValue": "assets/images/outside/outside-01.jpg"
+    },
+    {
+      "key": "image.home.outside.outside-02",
+      "section": "Главная",
+      "group": "На локации",
+      "label": "Кадр 02",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/outside/outside-02.jpg",
+      "sourceValue": "assets/images/outside/outside-02.jpg"
+    },
+    {
+      "key": "image.home.outside.outside-03",
+      "section": "Главная",
+      "group": "На локации",
+      "label": "Кадр 03",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/outside/outside-03.jpg",
+      "sourceValue": "assets/images/outside/outside-03.jpg"
+    },
+    {
+      "key": "image.home.outside.outside-04",
+      "section": "Главная",
+      "group": "На локации",
+      "label": "Кадр 04",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/outside/outside-04.jpg",
+      "sourceValue": "assets/images/outside/outside-04.jpg"
+    },
+    {
+      "key": "image.home.outside.outside-05",
+      "section": "Главная",
+      "group": "На локации",
+      "label": "Кадр 05",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/outside/outside-05.jpg",
+      "sourceValue": "assets/images/outside/outside-05.jpg"
+    },
+    {
+      "key": "image.home.outside.outside-06",
+      "section": "Главная",
+      "group": "На локации",
+      "label": "Кадр 06",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/outside/outside-06.jpg",
+      "sourceValue": "assets/images/outside/outside-06.jpg"
+    },
+    {
+      "key": "image.home.outside.outside-07",
+      "section": "Главная",
+      "group": "На локации",
+      "label": "Кадр 07",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/outside/outside-07.jpg",
+      "sourceValue": "assets/images/outside/outside-07.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.cover",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Обложка",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/cover.jpg",
+      "sourceValue": "assets/images/pregnancy/cover.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-01",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 01",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-01.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-01.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-02",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 02",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-02.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-02.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-03",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 03",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-03.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-03.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-04",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 04",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-04.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-04.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-05",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 05",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-05.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-05.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-06",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 06",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-06.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-06.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-07",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 07",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-07.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-07.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-08",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 08",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-08.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-08.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-09",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 09",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-09.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-09.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-10",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 10",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-10.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-10.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-11",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 11",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-11.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-11.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-12",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 12",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-12.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-12.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-13",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 13",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-13.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-13.jpg"
+    },
+    {
+      "key": "image.home.pregnancy.pregnancy-14",
+      "section": "Главная",
+      "group": "Беременность",
+      "label": "Кадр 14",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/pregnancy/pregnancy-14.jpg",
+      "sourceValue": "assets/images/pregnancy/pregnancy-14.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-01",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 01",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-01.jpg",
+      "sourceValue": "assets/images/studio/studio-01.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-02",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 02",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-02.jpg",
+      "sourceValue": "assets/images/studio/studio-02.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-03",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 03",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-03.jpg",
+      "sourceValue": "assets/images/studio/studio-03.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-04",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 04",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-04.jpg",
+      "sourceValue": "assets/images/studio/studio-04.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-05",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 05",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-05.jpg",
+      "sourceValue": "assets/images/studio/studio-05.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-06",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 06",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-06.jpg",
+      "sourceValue": "assets/images/studio/studio-06.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-07",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 07",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-07.jpg",
+      "sourceValue": "assets/images/studio/studio-07.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-08",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 08",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-08.jpg",
+      "sourceValue": "assets/images/studio/studio-08.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-09",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 09",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-09.jpg",
+      "sourceValue": "assets/images/studio/studio-09.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-10",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 10",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-10.jpg",
+      "sourceValue": "assets/images/studio/studio-10.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-11",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 11",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-11.jpg",
+      "sourceValue": "assets/images/studio/studio-11.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-12",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 12",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-12.jpg",
+      "sourceValue": "assets/images/studio/studio-12.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-13",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 13",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-13.jpg",
+      "sourceValue": "assets/images/studio/studio-13.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-14",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 14",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-14.jpg",
+      "sourceValue": "assets/images/studio/studio-14.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-15",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 15",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-15.jpg",
+      "sourceValue": "assets/images/studio/studio-15.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-16",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 16",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-16.jpg",
+      "sourceValue": "assets/images/studio/studio-16.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-17",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 17",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-17.jpg",
+      "sourceValue": "assets/images/studio/studio-17.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-18",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 18",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-18.jpg",
+      "sourceValue": "assets/images/studio/studio-18.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-19",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 19",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-19.jpg",
+      "sourceValue": "assets/images/studio/studio-19.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-20",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 20",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-20.jpg",
+      "sourceValue": "assets/images/studio/studio-20.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-21",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 21",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-21.jpg",
+      "sourceValue": "assets/images/studio/studio-21.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-22",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 22",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-22.jpg",
+      "sourceValue": "assets/images/studio/studio-22.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-23",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 23",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-23.jpg",
+      "sourceValue": "assets/images/studio/studio-23.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-24",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 24",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-24.jpg",
+      "sourceValue": "assets/images/studio/studio-24.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-25",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 25",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-25.jpg",
+      "sourceValue": "assets/images/studio/studio-25.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-26",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 26",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-26.jpg",
+      "sourceValue": "assets/images/studio/studio-26.jpg"
+    },
+    {
+      "key": "image.home.studio.studio-27",
+      "section": "Главная",
+      "group": "Студия",
+      "label": "Кадр 27",
+      "pagePath": "/",
+      "type": "image",
+      "value": "assets/images/studio/studio-27.jpg",
+      "sourceValue": "assets/images/studio/studio-27.jpg"
+    }
+  ]
+}
