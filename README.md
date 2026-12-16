@@ -1,6 +1,6 @@
 # ONA NE ANNA
 
-Версия: 0.6.1
+Версия: 0.6.2
 
 Портфолио фотографа Анны Михайловой на HTML, Tailwind CSS и JavaScript. Сборка через Vite.
 
@@ -14,6 +14,6 @@
 
 ## Публикация
 
-При пуше в `main` GitHub Actions собирает и публикует [сайт на GitHub Pages](https://d1eruki.github.io/ona-ne-anna/). В настройках Pages выберите GitHub Actions. Для пакета `@d1eruki/content-manifest` предоставьте репозиторию сайта доступ на чтение в Manage Actions access.
+При изменении сайта в `main` GitHub Actions собирает и публикует [сайт на GitHub Pages](https://d1eruki.github.io/ona-ne-anna/). В настройках Pages выберите GitHub Actions. Для пакета `@d1eruki/content-manifest` предоставьте репозиторию сайта доступ на чтение в Manage Actions access.
 
-После публикации Lighthouse 13.8.0 трижды проверяет каждую страницу с холодным кешем в Chrome. Для планшета эмулируется экран 820 × 1180 с плотностью 2, замедлением CPU вдвое, задержкой 100 мс и скоростью 4096 Кбит/с. Все профили заданы в `.github/workflows/deploy.yml`. Медианы и полные отчёты доступны в артефакте `lighthouse-reports`.
+После публикации Lighthouse 13.8.0 трижды проверяет каждую страницу с холодным кешем в Chrome. Для планшета эмулируется экран 820 × 1180 с плотностью 2, замедлением CPU вдвое, задержкой 100 мс и скоростью 4096 Кбит/с. Все профили заданы в `.github/workflows/lighthouse.yml`. Медианы и полные отчёты доступны в артефакте `lighthouse-reports`.

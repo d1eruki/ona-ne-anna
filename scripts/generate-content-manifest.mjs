@@ -54,4 +54,11 @@ for (const { type, sourceValue } of candidates) {
     ...locationFor(section),
   });
 }
-generateContentManifest({ root, fields, sources: [] });
+if (process.argv.length === 2) {
+  generateContentManifest({ root, fields, sources: [] });
+} else if (process.argv.length === 3 && process.argv[2] === "--audit") {
+  console.log(JSON.stringify({ candidates, fields }, null, 2));
+} else
+  throw new Error(
+    "Usage: node scripts/generate-content-manifest.mjs [--audit]",
+  );

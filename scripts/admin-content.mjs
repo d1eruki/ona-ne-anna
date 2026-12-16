@@ -1,3 +1,4 @@
+import { contentOverrides } from "@d1eruki/content-manifest/overrides";
 import { parse } from "parse5";
 import { readFileSync } from "node:fs";
 
@@ -60,8 +61,7 @@ function renderText(value, highlights) {
 
 export function adminContent() {
   const file = new URL("../content-manifest.json", import.meta.url);
-  const { fields } = JSON.parse(readFileSync(file, "utf8"));
-  const changes = fields.filter((field) => field.value !== field.sourceValue);
+  const changes = contentOverrides(JSON.parse(readFileSync(file, "utf8")));
   const text = new Map(
     changes.filter((f) => f.type === "text").map((f) => [f.key, f.value]),
   );

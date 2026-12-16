@@ -14,14 +14,14 @@ const originals = import.meta.glob(
   },
 );
 const uploads = import.meta.glob(
-  "../src/assets/admin-content/*.{jpg,jpeg,png,webp,avif}",
+  "/src/assets/admin-content/*.{jpg,jpeg,png,webp,avif}",
   { eager: true, import: "default" },
 );
 const photos = { ...originals };
 for (const [file, value] of Object.entries(__ADMIN_IMAGES__)) {
   const replacement = value.startsWith("https://")
     ? value
-    : (uploads["../" + value] ?? originals["../" + value]);
+    : (uploads["/" + value] ?? originals["../" + value]);
   if (!replacement) throw new Error("Missing gallery replacement for " + file);
   photos[file] = replacement;
 }
