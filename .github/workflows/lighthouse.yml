@@ -2,6 +2,10 @@ name: Lighthouse site audit
 on:
   workflow_dispatch:
     inputs:
+      deployment_id:
+        description: Deployment ID for content committed within the publication run
+        required: false
+        type: string
       revision:
         description: Published commit
         type: string
@@ -38,6 +42,7 @@ jobs:
           node --input-type=module <<'JS'
           import { appendFileSync, readFileSync } from 'node:fs';
           import { execFileSync } from 'node:child_process';
+          import { userAgents } from 'lighthouse/core/config/constants.js';
           const pages = JSON.parse(process.env.PAGES);
           if (!pages.length) throw Error('No HTML pages found');
           const summary = text => {
@@ -46,7 +51,7 @@ jobs:
           };
           const profiles = [
             // width, height, DPR, CPU slowdown, RTT (ms), throughput (Kbps)
-            ['phone', 390, 844, 3, 4, 150, 1638],
+            ['mobile', 390, 844, 3, 4, 150, 1638],
             ['tablet', 820, 1180, 2, 2, 100, 4096],
             ['desktop', 1440, 900, 1, 1, 40, 10240],
           ];
@@ -56,6 +61,7 @@ jobs:
           for (const [id, page] of pages.entries()) {
             const url = new URL(page.replace(/(^|\/)index\.html$/, '$1'), process.env.SITE_URL).href;
             for (const [name, width, height, dpr, cpu, rtt, kbps] of profiles) {
+              const ua = name === 'tablet' ? userAgents.mobile.replace(' Mobile ', ' ') : userAgents[name];
               const runs = [];
               for (let i = 1; i <= 3; i++) {
                 const path = 'reports/' + [id, name, i].join('-');
@@ -64,12 +70,19 @@ jobs:
                     url, '--chrome-flags=--headless', '--quiet',
                     '--output=json', '--output=html', '--output-path=' + path,
                     ...(name === 'desktop' ? ['--preset=desktop'] : []),
+                    '--emulatedUserAgent=' + ua, '--throttling-method=simulate',
                     '--screenEmulation.width=' + width, '--screenEmulation.height=' + height,
                     '--screenEmulation.deviceScaleFactor=' + dpr,
                     '--throttling.cpuSlowdownMultiplier=' + cpu,
                     '--throttling.rttMs=' + rtt, '--throttling.throughputKbps=' + kbps,
                   ], {stdio: 'inherit'});
                   const report = JSON.parse(readFileSync(path + '.report.json'));
+                  const { screenEmulation: screen, throttling: network, emulatedUserAgent, throttlingMethod, formFactor } = report.configSettings;
+                  if (screen.width !== width || screen.height !== height || screen.deviceScaleFactor !== dpr ||
+                      screen.disabled || screen.mobile !== (name !== 'desktop') || emulatedUserAgent !== ua ||
+                      formFactor !== (name === 'desktop' ? 'desktop' : 'mobile') || throttlingMethod !== 'simulate' ||
+                      network.cpuSlowdownMultiplier !== cpu || network.rttMs !== rtt || network.throughputKbps !== kbps)
+                    throw Error('Profile mismatch: ' + name);
                   if (report.runtimeError || report.finalDisplayedUrl !== url || report.finalUrl !== url)
                     throw Error('Navigation failed or redirected: ' + url);
                   const scores = ['performance','accessibility','best-practices','seo'].map(k => report.categories[k].score);
@@ -94,15 +107,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TARGET: github-pages
           REVISION: ${{ inputs.revision || github.sha }}
+          DEPLOYMENT_ID: ${{ inputs.deployment_id }}
         run: |
           endpoint="repos/$GITHUB_REPOSITORY/deployments"
           latest=$(gh api "$endpoint?environment=$TARGET&per_page=1" --jq '.[0]')
-          id=$(jq -r .id <<< "$latest")
+          id=$(jq -er .id <<< "$latest")
           state=$(gh api "$endpoint/$id/statuses" --jq '.[0].state')
-          if [[ "$(jq -r .sha <<< "$latest")" != "$REVISION" || "$state" != success ]]; then
-            echo "::error::Cannot confirm that the published revision matches the audit."
-            exit 1
+          if [[ -n "$DEPLOYMENT_ID" ]]; then
+            test "$id" = "$DEPLOYMENT_ID" && test "$GITHUB_SHA" = "$REVISION" || exit 1
+          else
+            test "$(jq -r .sha <<< "$latest")" = "$REVISION"
           fi
+          test "$state" = success
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
