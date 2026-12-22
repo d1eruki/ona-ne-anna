@@ -35,7 +35,7 @@ jobs:
           filter: blob:none
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           package-manager-cache: false
       - name: Identify the published revision or PR base
         id: base
@@ -78,6 +78,7 @@ jobs:
     if: needs.plan.outputs.manifest == 'true'
     outputs:
       pages: ${{ steps.routes.outputs.pages }}
+      archive: ${{ steps.pages_archive.outputs.artifact_id }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -88,7 +89,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
         env:
@@ -110,6 +111,7 @@ jobs:
           console.log("pages="+JSON.stringify(pages.sort()));
           NODE
       - uses: actions/upload-pages-artifact@v5
+        id: pages_archive
         if: needs.plan.outputs.deploy == 'true'
         with:
           path: dist
@@ -120,6 +122,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -129,6 +132,23 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
       pages: ${{ needs.build.outputs.pages }}
     steps:
+      - name: Wait for the uploaded Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.archive }}
+        run: |
+          set -eo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages"
+          for attempt in {1..12}; do
+            if gh api "$endpoint" | jq -e --arg id "$ARTIFACT_ID" '
+              [.artifacts[] | select(.name == "github-pages" and .expired == false)] |
+              length == 1 and (.[0].id | tostring) == $id and .[0].size_in_bytes > 0
+            ' >/dev/null; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::Pages artifact $ARTIFACT_ID is unavailable or ambiguous"
+          exit 1
       - name: Confirm the branch still points to this revision
         env:
           GH_TOKEN: ${{ github.token }}

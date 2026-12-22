@@ -1,6 +1,6 @@
 {
   "name": "ona-ne-anna",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,13 +17,17 @@
     "@d1eruki/content-manifest": "0.4.0",
     "@fontsource-variable/golos-text": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
-    "lighthouse": "^13.8.0",
+    "lighthouse": "^13.9.1",
     "ona-gothic": "github:d1eruki/ONAGothic#v0.1.1",
     "parse5": "8.1.1",
     "prettier": "^3.10.3",
     "sharp": "0.35.6",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.3",
+    "vite": "^8.4.5",
     "vite-imagetools": "^12.0.2"
+  },
+  "engines": {
+    "node": "26.x",
+    "npm": "11.x"
   }
 }
