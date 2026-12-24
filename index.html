@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ONA NE ANNA — фотограф Анна Михайлова</title>
-    <meta name="theme-color" content="#19191b" />
+    <meta name="theme-color" content="#ffffff" />
     <meta property="og:site_name" content="ONA NE ANNA" />
     <meta property="og:title" content="ONA NE ANNA — фотограф Анна Михайлова" />
     <meta property="og:type" content="website" />
@@ -19,7 +19,7 @@
     <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
     <script type="module" src="/src/main.js"></script>
   </head>
-  <body class="bg-ink text-paper font-sans">
+  <body class="bg-white text-ink font-sans">
     <header
       class="fixed inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between px-[4vw] py-4 md:py-6 mix-blend-difference transition-transform duration-300"
     >
@@ -39,189 +39,228 @@
         ><a data-content="header.prices" href="#prices">Цены</a
         ><a data-content="header.contacts" href="#contacts">Контакты</a>
       </nav>
-      <a data-content="header.book" class="label" href="https://t.me/m1ssm4kima"
+      <a
+        data-content="header.book"
+        class="label"
+        href="https://t.me/m1ssm4kima"
+        target="_blank"
+        rel="noopener noreferrer"
         >Записаться</a
       >
     </header>
-    <main id="top">
-      <section
-        class="poster relative isolate grid min-h-svh place-items-center overflow-hidden"
-        aria-label="Фотограф Анна Михайлова"
-      >
-        <div class="cover">
-          <span class="wing" aria-hidden="true"></span>
-          <span class="wing -scale-x-100" aria-hidden="true"></span>
-        </div>
-        <h1
-          data-content="hero.title"
-          class="absolute z-10 whitespace-nowrap font-gothic"
-        >
-          Портфолио
-        </h1>
-        <div class="label absolute inset-x-[4vw] bottom-8 flex justify-between">
-          <span data-content="hero.name">Анна Михайлова</span
-          ><a data-content="hero.role" href="#portfolio">Фотограф</a>
-        </div>
-      </section>
-      <section
-        id="portfolio"
-        class="relative isolate grid min-h-svh place-items-center overflow-x-clip md:min-h-screen"
-      >
-        <h2
-          data-content="portfolio.title"
-          class="pointer-events-none absolute left-1/2 top-1/2 -z-10 -translate-1/2 select-none whitespace-nowrap text-[25vw] max-md:portrait:scale-y-[2.65]"
-        >
-          Портфолио
-        </h2>
-        <div
-          class="strip relative w-full touch-pan-y select-none"
-          role="group"
-          aria-label="Галерея, листайте стрелками или перетаскивайте"
-        ></div>
-        <div
-          class="genres absolute inset-x-0 bottom-[6svh] flex items-center justify-center gap-[4vw] md:gap-12"
-          role="group"
-          aria-label="Жанр съёмки"
-        >
-          <button
-            data-content="portfolio.studio"
-            data-genre="studio"
-            aria-pressed="true"
+    <div id="smooth-wrapper">
+      <div id="smooth-content" class="relative">
+        <main id="top">
+          <section
+            class="poster relative isolate bg-white grid min-h-svh place-items-center overflow-hidden"
+            aria-label="Фотограф Анна Михайлова"
           >
-            Студия
-          </button>
-          <button
-            data-content="portfolio.pregnancy"
-            data-genre="pregnancy"
-            aria-pressed="false"
-          >
-            Беременность
-          </button>
-          <button
-            data-content="portfolio.outside"
-            data-genre="outside"
-            aria-pressed="false"
-          >
-            На локации
-          </button>
-        </div>
-      </section>
-      <section
-        id="about"
-        class="relative mx-auto grid max-w-[110rem] items-center gap-10 px-[8vw] py-24 md:min-h-screen md:grid-cols-2 md:gap-[6vw]"
-      >
-        <figure class="relative mx-auto w-4/5 -rotate-6">
-          <div class="portrait aspect-[3/4] grayscale"></div>
-        </figure>
-        <div
-          class="space-y-6 text-lg leading-snug tracking-tight md:text-[clamp(1.2rem,1.65vw,2rem)]"
-        >
-          <h2 data-content="about.title" class="mb-10 mt-6 md:mt-0">Обо мне</h2>
-          <p data-content="about.intro">
-            Я <span data-highlight>Анна Михайлова</span>.
-            <span data-highlight>С 2014 года</span> снимаю
-            <span data-highlight>женские портреты</span> в студии и на выезде.
-          </p>
-          <p data-content="about.experience">
-            Работала <span data-highlight>штатным фотографом</span> в
-            <span data-highlight>Buon Giorno</span> и
-            <span data-highlight>Daily Studio</span>, была
-            <span data-highlight>куратором курса</span> Саши Бунаевой «Фотограф
-            в стиле Vogue». В 2023 году провела
-            <span data-highlight>выставку «Предвкушение красоты»</span>.
-          </p>
-          <p data-content="about.preparation">
-            Перед съёмкой мы вместе выберем место, образ и аксессуары.
-            Организацию я возьму на себя.
-          </p>
-        </div>
-      </section>
-      <section
-        id="prices"
-        class="mx-auto grid max-w-[110rem] items-center gap-10 px-[6vw] py-20 md:min-h-screen md:grid-cols-[1.1fr_1fr] md:gap-[7vw]"
-      >
-        <div class="relative">
-          <div class="price-image h-[52svh] grayscale md:h-[76svh]"></div>
-          <h2
-            data-content="prices.title"
-            class="absolute -bottom-3 -right-2 text-[clamp(5rem,12vw,14rem)] md:-right-[3vw]"
-          >
-            Цены
-          </h2>
-        </div>
-        <div class="space-y-7">
-          <p
-            data-content="prices.included"
-            class="max-w-prose text-base leading-snug md:text-lg"
-          >
-            Подготовка к съёмке и все исходники в лёгкой обработке входят в
-            стоимость.
-          </p>
-          <ul class="divide-y divide-neutral-700">
-            <li>
-              <span data-content="prices.shortDuration">30 минут</span
-              ><small data-content="prices.shortRetouch">5 фото в ретуши</small
-              ><b data-content="prices.shortCost">7 000 ₽</b>
-            </li>
-            <li>
-              <span data-content="prices.standardDuration">1 час</span
-              ><small data-content="prices.standardRetouch"
-                >10 фото в ретуши</small
-              ><b data-content="prices.standardCost">10 000 ₽</b>
-            </li>
-            <li>
-              <span data-content="prices.extendedDuration">2 часа</span
-              ><small data-content="prices.extendedRetouch"
-                >20 фото в ретуши</small
-              ><b data-content="prices.extendedCost">15 000 ₽</b>
-            </li>
-          </ul>
-          <div>
-            <h3 data-content="prices.extra" class="label mb-3">
-              Оплачивается отдельно
-            </h3>
-            <dl
-              class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm text-neutral-300 md:text-base"
+            <div class="hero-camera absolute inset-0">
+              <div class="cover">
+                <span class="wing wing-left" aria-hidden="true"></span>
+                <span class="wing wing-right" aria-hidden="true"></span>
+              </div>
+            </div>
+            <p class="scroll-hint label">ВНИЗ</p>
+            <h1
+              data-content="hero.title"
+              class="metallic-title lg:relative z-10 whitespace-nowrap font-gothic max-lg:absolute max-lg:bottom-(--title-bottom) lg:col-start-2 lg:row-start-1"
             >
-              <dt data-content="prices.studio">Аренда студии</dt>
-              <dd data-content="prices.studioCost">1 500–3 000 ₽/час</dd>
-              <dt data-content="prices.makeup">Макияж и укладка</dt>
-              <dd data-content="prices.makeupCost">от 6 000 ₽</dd>
-              <dt data-content="prices.style">Стилист или прокат одежды</dt>
-              <dd data-content="prices.styleCost">от 2 000 ₽</dd>
-            </dl>
-          </div>
-          <a
-            data-content="prices.book"
-            class="label inline-block bg-paper px-8 py-4 text-ink"
-            href="https://t.me/m1ssm4kima"
-            >Обсудить съёмку</a
+              Фотограф
+            </h1>
+            <div
+              class="label absolute inset-x-[4vw] bottom-8 flex justify-between lg:contents"
+            >
+              <span
+                data-content="hero.name"
+                class="lg:col-start-1 lg:row-start-1 lg:justify-self-start"
+                >Анна Михайлова</span
+              ><a
+                data-content="hero.role"
+                class="lg:col-start-3 lg:row-start-1 lg:justify-self-end"
+                href="#portfolio"
+                >Портфолио</a
+              >
+            </div>
+          </section>
+          <section
+            id="portfolio"
+            class="relative isolate grid min-h-svh place-items-center overflow-x-clip md:min-h-screen"
           >
-        </div>
-      </section>
-    </main>
-    <footer
-      class="flex flex-col items-center justify-center gap-12 py-24 md:min-h-screen"
-      id="contacts"
-    >
-      <div
-        data-content="contacts.brand"
-        class="font-gothic text-[19vw] leading-tight"
-      >
-        Ona Ne Anna
-      </div>
-      <h2 data-content="contacts.title" class="sr-only">Контакты</h2>
-      <div class="label flex gap-10">
-        <a data-content="contacts.telegram" href="https://t.me/m1ssm4kima"
-          >Telegram</a
-        ><a data-content="contacts.vk" href="https://vk.com/nyura_mikhaylova"
-          >ВКонтакте</a
+            <h2
+              data-content="portfolio.title"
+              class="metallic-title pointer-events-none absolute left-1/2 top-1/2 -z-10 -translate-1/2 select-none whitespace-nowrap text-[25vw] max-md:portrait:scale-y-[2.65]"
+            >
+              Портфолио
+            </h2>
+            <div
+              class="strip relative w-full touch-pan-y select-none"
+              role="group"
+              aria-label="Галерея, листайте стрелками или перетаскивайте"
+            ></div>
+            <div
+              class="genres absolute inset-x-0 bottom-[6svh] flex items-center justify-center gap-[4vw] md:gap-12"
+              role="group"
+              aria-label="Жанр съёмки"
+            >
+              <button
+                data-content="portfolio.studio"
+                data-genre="studio"
+                aria-pressed="true"
+              >
+                Студия
+              </button>
+              <button
+                data-content="portfolio.pregnancy"
+                data-genre="pregnancy"
+                aria-pressed="false"
+              >
+                Беременность
+              </button>
+              <button
+                data-content="portfolio.outside"
+                data-genre="outside"
+                aria-pressed="false"
+              >
+                На локации
+              </button>
+            </div>
+          </section>
+          <section
+            id="about"
+            class="relative mx-auto grid max-w-[110rem] items-center gap-10 px-[8vw] py-24 md:min-h-screen md:grid-cols-2 md:gap-[6vw]"
+          >
+            <figure class="relative mx-auto w-4/5 -rotate-6">
+              <div class="portrait aspect-[3/4]"></div>
+            </figure>
+            <div
+              class="space-y-6 text-lg leading-snug tracking-tight md:text-[clamp(1.2rem,1.65vw,2rem)]"
+            >
+              <h2
+                data-content="about.title"
+                class="metallic-title relative w-fit mb-10 mt-6 md:mt-0"
+              >
+                Обо мне
+              </h2>
+              <p data-content="about.intro">
+                Я <span data-highlight>Анна Михайлова</span>.
+                <span data-highlight>С 2014 года</span> снимаю
+                <span data-highlight>женские портреты</span> в студии и на
+                выезде.
+              </p>
+              <p data-content="about.experience">
+                Работала <span data-highlight>штатным фотографом</span> в
+                <span data-highlight>Buon Giorno</span> и
+                <span data-highlight>Daily Studio</span>, была
+                <span data-highlight>куратором курса</span> Саши Бунаевой
+                «Фотограф в стиле Vogue». В 2023 году провела
+                <span data-highlight>выставку «Предвкушение красоты»</span>.
+              </p>
+              <p data-content="about.preparation">
+                Перед съёмкой мы вместе выберем место, образ и аксессуары.
+                Организацию я возьму на себя.
+              </p>
+            </div>
+          </section>
+          <section
+            id="prices"
+            class="mx-auto grid max-w-[110rem] items-center gap-10 px-[6vw] py-20 md:min-h-screen md:grid-cols-[1.1fr_1fr] md:gap-[7vw]"
+          >
+            <div class="relative">
+              <div class="price-image h-[52svh] md:h-[76svh]"></div>
+              <h2
+                data-content="prices.title"
+                class="metallic-title absolute -bottom-3 -right-2 text-[clamp(5rem,12vw,14rem)] md:-right-[3vw]"
+              >
+                Цены
+              </h2>
+            </div>
+            <div class="space-y-7">
+              <p
+                data-content="prices.included"
+                class="max-w-prose text-base leading-snug md:text-lg"
+              >
+                Подготовка к съёмке и все исходники в лёгкой обработке входят в
+                стоимость.
+              </p>
+              <ul class="divide-y divide-neutral-300">
+                <li>
+                  <span data-content="prices.shortDuration">30 минут</span
+                  ><small data-content="prices.shortRetouch"
+                    >5 фото в ретуши</small
+                  ><b data-content="prices.shortCost">7 000 ₽</b>
+                </li>
+                <li>
+                  <span data-content="prices.standardDuration">1 час</span
+                  ><small data-content="prices.standardRetouch"
+                    >10 фото в ретуши</small
+                  ><b data-content="prices.standardCost">10 000 ₽</b>
+                </li>
+                <li>
+                  <span data-content="prices.extendedDuration">2 часа</span
+                  ><small data-content="prices.extendedRetouch"
+                    >20 фото в ретуши</small
+                  ><b data-content="prices.extendedCost">15 000 ₽</b>
+                </li>
+              </ul>
+              <div>
+                <h3 data-content="prices.extra" class="label mb-3">
+                  Оплачивается отдельно
+                </h3>
+                <dl
+                  class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm text-neutral-700 md:text-base"
+                >
+                  <dt data-content="prices.studio">Аренда студии</dt>
+                  <dd data-content="prices.studioCost">1 500–3 000 ₽/час</dd>
+                  <dt data-content="prices.makeup">Макияж и укладка</dt>
+                  <dd data-content="prices.makeupCost">от 6 000 ₽</dd>
+                  <dt data-content="prices.style">Стилист или прокат одежды</dt>
+                  <dd data-content="prices.styleCost">от 2 000 ₽</dd>
+                </dl>
+              </div>
+              <a
+                data-content="prices.book"
+                class="label inline-block bg-ink px-8 py-4 text-white"
+                href="https://t.me/m1ssm4kima"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Обсудить съёмку</a
+              >
+            </div>
+          </section>
+        </main>
+        <footer
+          class="relative isolate flex flex-col items-center justify-center gap-12 overflow-hidden py-24 md:min-h-screen"
+          id="contacts"
         >
+          <div
+            data-content="contacts.brand"
+            class="metallic-title relative font-gothic text-[14vw] leading-tight"
+          >
+            Ona Ne Anna
+          </div>
+          <h2 data-content="contacts.title" class="sr-only">Контакты</h2>
+          <div class="label flex gap-10">
+            <a
+              data-content="contacts.telegram"
+              href="https://t.me/m1ssm4kima"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Telegram</a
+            ><a
+              data-content="contacts.vk"
+              href="https://vk.com/nyura_mikhaylova"
+              target="_blank"
+              rel="noopener noreferrer"
+              >ВКонтакте</a
+            >
+          </div>
+          <a data-content="contacts.top" class="label text-muted" href="#top"
+            >Наверх</a
+          >
+        </footer>
       </div>
-      <a data-content="contacts.top" class="label text-neutral-400" href="#top"
-        >Наверх</a
-      >
-    </footer>
+    </div>
     <dialog
       class="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-ink text-paper"
       aria-label="Просмотр фотографий"

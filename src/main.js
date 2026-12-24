@@ -1,6 +1,9 @@
 import "@fontsource-variable/golos-text";
 import "ona-gothic";
 import "./styles.css";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
 
 const originals = import.meta.glob(
   [
@@ -65,11 +68,17 @@ function picture(file, alt, sizes, lazy = false) {
 
 const portrait = document.createElement("div");
 portrait.className = "hero-portrait";
-const portraitSizes = "(max-width: 48rem) 156vw, min(120svh, 114vw)";
+const bodyFile = "../assets/images/decor/hero-body.png";
+const portraitSizes =
+  "(max-height: 32rem) and (orientation: landscape) 96svh, (width < 48rem) min(140vw, 95svh), min(103svh, 102vw)";
 portrait.append(
-  picture("../assets/images/decor/hero-hand.png", "", portraitSizes),
   picture(
-    "../assets/images/decor/hero-body.png",
+    "../assets/images/decor/hero-hand.png",
+    "",
+    "(prefers-reduced-motion: no-preference) 4096px, " + portraitSizes,
+  ),
+  picture(
+    bodyFile,
     "Анна Михайлова в кожаной куртке с телефоном",
     portraitSizes,
   ),
@@ -98,33 +107,353 @@ window.addEventListener(
   () => {
     const y = Math.max(scrollY, 0);
     if (y > 30 && Math.abs(y - previous) < 6) return;
-    header.classList.toggle("away", y > 30 && y > previous);
+    header.classList.toggle(
+      "away",
+      y > (reduced.matches ? 0 : innerHeight) + 30 && y > previous,
+    );
     previous = y;
   },
   { passive: true },
 );
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+import("./metallic-title.js")
+  .then(({ mountTitles }) =>
+    mountTitles(document.querySelectorAll(".metallic-title"), reduced),
+  )
+  .catch((error) => console.warn("3D titles unavailable", error));
 
-const highlights = [...document.querySelectorAll("#about [data-highlight]")];
-function updateHighlights() {
-  if (!highlights.length) return;
-  const start = highlights[0].getBoundingClientRect().top;
-  const end = highlights.at(-1).getBoundingClientRect().bottom;
-  // Spread the cues across the reading area, even for phrases on the same line.
-  const progress =
-    (innerHeight * 0.85 - start) / (end - start + innerHeight * 0.4);
-  highlights.forEach((phrase, index) => {
-    phrase.classList.toggle(
-      "lit",
-      reduced.matches || progress >= index / Math.max(1, highlights.length - 1),
+function setupIntro() {
+  const poster = $(".poster");
+  const camera = $(".hero-camera");
+  const cover = portrait.parentElement;
+  const hand = portrait.querySelector("picture");
+  const captions = [
+    header,
+    ...poster.querySelectorAll("[data-content^='hero.']"),
+  ];
+  let panX, panY, zoom, lensToFade, lensToBottom;
+  let blinkTimer;
+
+  function scheduleBlink() {
+    if (photos[bodyFile] !== originals[bodyFile] || blinkTimer) return;
+    blinkTimer = setTimeout(
+      () => {
+        blinkTimer = undefined;
+        if (!document.hidden && poster.getBoundingClientRect().bottom > 0)
+          portrait.classList.add("is-blinking");
+        scheduleBlink();
+      },
+      3000 + Math.random() * 4000,
     );
+  }
+
+  function stopBlinking() {
+    clearTimeout(blinkTimer);
+    blinkTimer = undefined;
+    portrait.classList.remove("is-blinking");
+  }
+
+  function finishBlink(event) {
+    if (event.animationName === "blink")
+      portrait.classList.remove("is-blinking");
+  }
+  portrait.addEventListener("animationend", finishBlink);
+
+  function measureLens() {
+    camera.style.transform = "";
+    const bounds = camera.getBoundingClientRect();
+    const rect = hand.getBoundingClientRect();
+    const size = cover.getBoundingClientRect();
+    // The upper-right lens in hero-hand.png, including the phone's current tilt.
+    const offset = new DOMMatrix(
+      getComputedStyle(hand).transform,
+    ).transformPoint({
+      x: (2339 / 4096 - 0.5) * size.width,
+      y: (688 / 3072 - 0.5) * size.height,
+    });
+    const x = rect.left - bounds.left + rect.width / 2 + offset.x;
+    const y = rect.top - bounds.top + rect.height / 2 + offset.y;
+    panX = bounds.width / 2 - x;
+    panY = bounds.height / 2 - y;
+    // The portrait mask starts fading at 80% of the cover height.
+    lensToFade = size.top - bounds.top + size.height * 0.8 - y;
+    lensToBottom = bounds.height - y;
+    const diameter = (size.width * 48) / 4096;
+    zoom = (Math.hypot(bounds.width, bounds.height) * 1.2) / diameter;
+    camera.style.transformOrigin = x + "px " + y + "px";
+  }
+
+  function draw({ progress }) {
+    // ScrollSmoother can settle a fraction of a pixel before the end.
+    if (progress >= 0.999) {
+      poster.classList.remove("is-zooming");
+      portrait.style.removeProperty("display");
+      camera.style.transform = "";
+      scheduleBlink();
+      return;
+    }
+    if (!poster.classList.contains("is-zooming")) {
+      stopBlinking();
+      poster.classList.add("is-zooming");
+      measureLens();
+    }
+    // Interpolate the zoom logarithmically and ease into the final composition.
+    const t = 1 - progress * progress * (3 - 2 * progress);
+    const scale = zoom ** t;
+    const shiftY = panY * t;
+    // Paint both images directly in the cover while the fade is offscreen.
+    portrait.style.display =
+      lensToFade * scale + shiftY > lensToBottom ? "contents" : "";
+    camera.style.transform = `translate(${panX * t}px, ${shiftY}px) scale(${scale})`;
+  }
+
+  const timeline = gsap.timeline({
+    scrollTrigger: {
+      trigger: poster,
+      start: "top top",
+      end: "+=100%",
+      pin: true,
+      scrub: true,
+      onUpdate: draw,
+      onRefresh(self) {
+        measureLens();
+        draw(self);
+      },
+    },
   });
+  timeline
+    .fromTo(
+      ".scroll-hint",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.25, ease: "sine.inOut" },
+      0,
+    )
+    .fromTo(
+      document.body,
+      { "--grain-opacity": 0 },
+      { "--grain-opacity": 0.035, duration: 0.25, ease: "sine.inOut" },
+      0,
+    )
+    .fromTo(
+      captions,
+      { autoAlpha: 0 },
+      { autoAlpha: 1, duration: 0.25, ease: "sine.inOut" },
+      0.75,
+    );
+  return () => {
+    stopBlinking();
+    portrait.removeEventListener("animationend", finishBlink);
+    poster.classList.remove("is-zooming");
+    portrait.style.removeProperty("display");
+    camera.style.removeProperty("transform");
+    camera.style.removeProperty("transform-origin");
+  };
 }
-window.addEventListener("scroll", updateHighlights, { passive: true });
-window.addEventListener("resize", updateHighlights);
-reduced.addEventListener("change", updateHighlights);
-document.fonts.ready.then(updateHighlights);
+
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+const media = gsap.matchMedia();
+const desktopMotion =
+  "(min-width: 64rem) and (prefers-reduced-motion: no-preference)";
+const about = $("#about");
+const phrases = gsap.utils.toArray("#about [data-highlight]");
+function animateHighlights(scrollTrigger) {
+  return gsap.timeline({ scrollTrigger }).fromTo(
+    phrases,
+    { color: "color-mix(in srgb, var(--highlight-color) 0%, currentColor)" },
+    {
+      color: "color-mix(in srgb, var(--highlight-color) 100%, currentColor)",
+      duration: 1,
+      stagger: 0.6,
+      ease: "none",
+    },
+  );
+}
+media.add(desktopMotion, () => {
+  const smoother = ScrollSmoother.create({
+    wrapper: "#smooth-wrapper",
+    content: "#smooth-content",
+    smooth: 1.1,
+  });
+  const resetIntro = setupIntro();
+  animateHighlights({
+    trigger: about,
+    start: "center center",
+    end: "+=75%",
+    pin: true,
+    scrub: true,
+  });
+  // The pin spacer spans both the section and the scroll used to read it.
+  const sections = [...document.querySelector("main").children, $("#contacts")];
+  const anchorTarget = (target) =>
+    target === about ? about.parentElement : target;
+  if (dialog.open) smoother.paused(true);
+  // Native fragment navigation can scroll the fixed wrapper independently.
+  const events = new AbortController();
+  const { signal } = events;
+  function followHash() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    smoother.wrapper().scrollTop = 0;
+    smoother.scrollTo(anchorTarget(target), false, "top top");
+  }
+  if (document.readyState !== "complete")
+    window.addEventListener("load", followHash, { once: true, signal });
+  window.addEventListener("hashchange", followHash, { signal });
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      smoother.scrollTo(anchorTarget(target), true, "top top");
+    },
+    { signal },
+  );
+  // Keep recent travel while the gesture is active. Velocity at rest is zero.
+  let lastY = scrollY;
+  let lastTime = 0;
+  let travel = 0;
+  let lastReturn = null;
+  let returnedAt = 0;
+  const settleMs = 150;
+  ScrollTrigger.create({
+    scroller: window,
+    start: 0,
+    end: "max",
+    onUpdate(trigger) {
+      const now = performance.now();
+      const y = trigger.scroll();
+      const delta = y - lastY;
+      const elapsed = now - lastTime;
+      if (elapsed > settleMs || delta * travel < 0) travel = 0;
+      travel =
+        trigger.getTween(true) || ScrollTrigger.isRefreshing
+          ? 0
+          : delta + travel * Math.exp(-elapsed / 90);
+      lastTime = now;
+      lastY = y;
+    },
+    snap: {
+      delay: settleMs / 1000,
+      duration: { min: 0.35, max: 0.9 },
+      ease: "power2.out",
+      // Momentum selects the edge below. Don't project the motion a second time.
+      inertia: false,
+      onInterrupt() {
+        lastReturn = null;
+        travel = 0;
+      },
+      onComplete() {
+        if (lastReturn) returnedAt = performance.now();
+        travel = 0;
+      },
+      snapTo(_, trigger) {
+        const max = trigger.end;
+        const { progress, direction } = trigger;
+        if (dialog.open || max <= 0) return progress;
+        const y = progress * max;
+        // A tall section has two edges with free scrolling between them.
+        let before = 0;
+        let after = max;
+        for (const section of sections) {
+          const top = Math.min(section.offsetTop, max);
+          if (y < top) {
+            after = top;
+            break;
+          }
+          before = top + Math.max(0, section.offsetHeight - innerHeight);
+          if (y <= before) return progress;
+        }
+        const origin = direction > 0 ? before : after;
+        const target = direction > 0 ? after : before;
+        // A second short gesture after snapping back must let the user leave.
+        const repeated =
+          lastReturn?.origin === origin &&
+          lastReturn.direction === direction &&
+          performance.now() - returnedAt < 1500;
+        const flick = travel * direction >= innerHeight * 0.2;
+        const halfway = Math.abs(y - origin) >= (after - before) / 2;
+        const advance = halfway || flick || repeated;
+        lastReturn = advance ? null : { origin, direction };
+        return (advance ? target : origin) / max;
+      },
+    },
+  });
+  return () => {
+    events.abort();
+    resetIntro();
+  };
+});
+media.add("(width < 64rem) and (prefers-reduced-motion: no-preference)", () => {
+  const resetIntro = setupIntro();
+  animateHighlights({
+    trigger: about,
+    start: "top top",
+    endTrigger: phrases.at(-1),
+    end: "bottom 45%",
+    scrub: 0.25,
+  });
+  return resetIntro;
+});
+media.add("(prefers-reduced-motion: reduce)", () => {
+  gsap.set(phrases, { color: "var(--highlight-color)" });
+});
+
+const anchorSections = [
+  ...document.querySelectorAll("main section[id], #contacts"),
+];
+function syncSectionHash() {
+  if (dialog.open) return;
+  const center = innerHeight / 2 + 12;
+  const footer = anchorSections.at(-1);
+  // On tall phones the footer can be shorter than half the viewport.
+  const active =
+    footer.getBoundingClientRect().bottom <= innerHeight + 1
+      ? footer
+      : anchorSections.findLast(
+          (section) => section.getBoundingClientRect().top <= center,
+        );
+  const hash = active ? "#" + active.id : "";
+  if (location.hash !== hash)
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search + hash,
+    );
+}
+
+window.addEventListener(
+  "load",
+  () => {
+    // Resolve the incoming anchor before tracking the visible section.
+    if (!ScrollSmoother.get() && location.hash && !scrollY)
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ behavior: "instant" });
+    // Read positions after ScrollSmoother and pinned sections have rendered.
+    const afterRender = () => requestAnimationFrame(syncSectionHash);
+    ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: afterRender,
+      onRefresh: afterRender,
+    });
+  },
+  { once: true },
+);
 
 let position = 0,
   destination = 0,
