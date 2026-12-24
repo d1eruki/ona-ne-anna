@@ -27,8 +27,25 @@
   body:has(dialog[open]) {
     overflow: hidden;
   }
-  button {
-    cursor: pointer;
+  @media (any-pointer: fine) {
+    html {
+      --hand-cursor: url("../assets/icons/cursor-hand-48.png") 5 0;
+    }
+    @supports (cursor: image-set(url("") 1x) 5 0, default) {
+      html {
+        --hand-cursor: image-set(
+            url("../assets/icons/cursor-hand-48.png") 1x,
+            url("../assets/icons/cursor-hand-96.png") 2x
+          )
+          5 0;
+      }
+    }
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      cursor: var(--hand-cursor), default;
+    }
   }
   a,
   button {
@@ -184,7 +201,6 @@ h1 {
 }
 .strip {
   height: 52vw;
-  cursor: grab;
 }
 .strip button {
   position: absolute;
@@ -196,7 +212,6 @@ h1 {
     calc(-50% + var(--distance) * 94%),
     calc(-50% - var(--distance) * 19%)
   );
-  cursor: zoom-in;
 }
 .strip span {
   display: block;
@@ -205,9 +220,6 @@ h1 {
   height: 100%;
   transform: perspective(65vw) rotateY(-38deg);
   transition: transform 0.44s cubic-bezier(0.2, 0.75, 0.25, 1);
-}
-.strip button:active {
-  cursor: grabbing;
 }
 .strip img {
   object-position: 50% 30%;
