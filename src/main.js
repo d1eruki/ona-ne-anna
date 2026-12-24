@@ -455,34 +455,47 @@ window.addEventListener(
   { once: true },
 );
 
+const previewRadius = 5;
 let position = 0,
   destination = 0,
   animation,
   drag;
-const wrap = (i) =>
-  ((i % collection.length) + collection.length) % collection.length;
+let coasting = false;
+let suppressPhotoClick = false;
+function wrap(i) {
+  const count = strip.children.length;
+  return ((i % count) + count) % count;
+}
+function offsetFromCenter(delta) {
+  const half = strip.children.length / 2;
+  return wrap(delta + half) - half;
+}
 function update() {
   current = wrap(Math.round(position));
   for (const [i, thumb] of Array.from(strip.children).entries()) {
-    const distance =
-      wrap(i - position + collection.length / 2) - collection.length / 2;
+    const distance = offsetFromCenter(i - position);
     thumb.style.setProperty("--distance", distance);
     if (thumb.getAttribute("aria-current") !== String(i === current)) {
       thumb.tabIndex = i === current ? 0 : -1;
       thumb.setAttribute("aria-current", String(i === current));
     }
-    const hidden = Math.abs(distance) > 5;
+    const hidden = Math.abs(distance) > previewRadius;
     if (thumb.hidden !== hidden) thumb.hidden = hidden;
   }
 }
-function move(target) {
-  strip.classList.remove("expanded");
+let pendingPreview;
+function move(target, inertial = false) {
+  pendingPreview = null;
+  collapsePhotos();
   cancelAnimationFrame(animation);
+  coasting = inertial;
   destination = target;
   function tick() {
     const delta = destination - position;
-    if (reduced.matches || Math.abs(delta) < 0.005) position = destination;
-    else {
+    if (reduced.matches || Math.abs(delta) < 0.005) {
+      position = destination;
+      coasting = false;
+    } else {
       position += delta * 0.17;
       animation = requestAnimationFrame(tick);
     }
@@ -490,10 +503,14 @@ function move(target) {
   }
   tick();
 }
-let openedIndex = 0;
+let openedSlot = 0;
 let closing = false;
-function renderFrame(index) {
-  openedIndex = index;
+let openedByKeyboard = false;
+function renderFrame(slot) {
+  if (dialog.open) strip.children[openedSlot].style.visibility = "";
+  openedSlot = slot;
+  strip.children[slot].style.visibility = "hidden";
+  const index = slot % collection.length;
   lightbox.replaceChildren(
     picture(collection[index], label + ", кадр " + (index + 1), "100vw"),
   );
@@ -501,23 +518,39 @@ function renderFrame(index) {
 }
 
 // Animate the already decoded preview while the full-size source loads.
-async function zoom(thumb, reverse = false) {
+async function zoom(thumb, reverse = false, preview = new Image()) {
   if (reduced.matches) return;
   const source = thumb.querySelector("img");
   if (!source.naturalWidth) return;
-  const { x, y, width, height } = source.getBoundingClientRect();
+  // Measure the flat card and apply its perspective once, on the preview.
+  const { x, y, width, height } = thumb.getBoundingClientRect();
   if (!width || !height) return;
+  const transform = getComputedStyle(thumb.querySelector("span")).transform;
   const scale = Math.min(
     lightbox.clientWidth / source.naturalWidth,
     lightbox.clientHeight / source.naturalHeight,
   );
   const w = source.naturalWidth * scale,
     h = source.naturalHeight * scale;
-  const preview = new Image();
+  const expanded = {
+    transform: "none",
+    left: (lightbox.clientWidth - w) / 2 + "px",
+    top: (lightbox.clientHeight - h) / 2 + "px",
+    width: w + "px",
+    height: h + "px",
+    objectPosition: "50% 50%",
+  };
+  // Escape can interrupt the opening animation before the photo fills the screen.
+  const opening = lightbox.querySelector(":scope > img");
+  if (opening) {
+    const frame = getComputedStyle(opening);
+    for (const key of Object.keys(expanded)) expanded[key] = frame[key];
+    opening.remove();
+  }
   const full = lightbox.querySelector("picture");
   const large = full.querySelector("img");
-  preview.src =
-    reverse && large.naturalWidth ? large.currentSrc : source.currentSrc;
+  if (reverse)
+    preview.src = large.naturalWidth ? large.currentSrc : source.currentSrc;
   preview.alt = "";
   preview.className = "absolute inset-0";
   lightbox.append(preview);
@@ -526,51 +559,191 @@ async function zoom(thumb, reverse = false) {
     direction: reverse ? "reverse" : "normal",
     easing: "cubic-bezier(.38,0,.22,1)",
   };
+  // Reverse from the current frame if Escape interrupts the opening.
+  const currentBackground = getComputedStyle(dialog).backgroundColor;
+  for (const motion of dialog.getAnimations()) motion.cancel();
   dialog.animate(
-    [{ backgroundColor: "transparent" }, { backgroundColor: "#090909" }],
+    [
+      { backgroundColor: "transparent" },
+      {
+        backgroundColor: reverse
+          ? currentBackground
+          : getComputedStyle(dialog).backgroundColor,
+      },
+    ],
     options,
   );
+  // Project both controls around the photo center, keeping their final layout intact.
+  const centerX = lightbox.clientWidth / 2;
+  const centerY = lightbox.clientHeight / 2;
+  const folded = {
+    opacity: 0,
+    translate: `${x + width / 2 - centerX}px ${y + height / 2 - centerY}px`,
+    transform: `${transform === "none" ? "" : transform} scale(${width / w}, ${height / h})`,
+  };
+  for (const control of dialog.children) {
+    if (control === lightbox) continue;
+    const origin = `${centerX - control.offsetLeft}px ${centerY - control.offsetTop}px`;
+    const style = getComputedStyle(control);
+    const visible = {
+      opacity: reverse ? style.opacity : 1,
+      translate: style.translate,
+      transform: style.transform,
+    };
+    for (const animation of control.getAnimations()) {
+      if (animation.id === "gallery-control") animation.cancel();
+    }
+    control.animate(
+      [
+        { ...folded, transformOrigin: origin },
+        { ...visible, transformOrigin: origin },
+      ],
+      { ...options, id: "gallery-control" },
+    );
+  }
   const motion = preview.animate(
     [
       {
+        transform,
         left: x + "px",
         top: y + "px",
         width: width + "px",
         height: height + "px",
         objectPosition: "50% 30%",
       },
-      {
-        left: (lightbox.clientWidth - w) / 2 + "px",
-        top: (lightbox.clientHeight - h) / 2 + "px",
-        width: w + "px",
-        height: h + "px",
-        objectPosition: "50% 50%",
-      },
+      expanded,
     ],
-    options,
+    { ...options, fill: "forwards" },
   );
   full.style.visibility = "hidden";
   await motion.finished;
-  if (!reverse && !large.complete) {
+  if (!preview.isConnected) return;
+  if (!reverse) {
+    // A cached file can be complete before its pixels are ready to paint.
     preview.style.objectFit = "contain";
-    await large.decode().catch(() => {});
+    try {
+      await large.decode();
+    } catch {
+      // Keep the preview if the full image fails.
+      if (!large.naturalWidth) return;
+    }
+    if (!preview.isConnected) return;
+    full.style.visibility = "";
+    // Paint the full image underneath before dropping the preview.
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
   }
-  full.style.visibility = "";
   preview.remove();
 }
 function step(amount) {
   if (closing) return;
   if (dialog.open) {
-    const index = wrap(openedIndex + amount);
-    move(
-      destination +
-        wrap(index - wrap(destination) + collection.length / 2) -
-        collection.length / 2,
-    );
-    renderFrame(index);
+    const slot = wrap(openedSlot + amount);
+    move(destination + offsetFromCenter(slot - destination));
+    renderFrame(slot);
   } else move(destination + amount);
 }
+let transition;
+function finishTransition() {
+  if (!transition) return;
+  for (const motion of transition.motions) motion.cancel();
+  strip.style.visibility = "";
+  transition.outgoing.remove();
+  transition = null;
+}
+reduced.addEventListener("change", finishTransition);
+
+let expandedPhoto;
+function collapsePhotos() {
+  if (!expandedPhoto) return;
+  expandedPhoto.classList.remove("expanded");
+  expandedPhoto = null;
+  for (const sibling of strip.children) sibling.style.removeProperty("--push");
+}
+strip.onpointerleave = collapsePhotos;
+strip.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse" || drag || transition) return;
+  const thumb = event.target.closest("button");
+  if (thumb) expandPhoto(thumb);
+  else collapsePhotos();
+});
+
+function expandPhoto(thumb) {
+  if (expandedPhoto === thumb) return;
+  expandedPhoto?.classList.remove("expanded");
+  expandedPhoto = thumb;
+  const center = Number(thumb.style.getPropertyValue("--distance"));
+  for (const sibling of strip.children) {
+    const distance = Number(sibling.style.getPropertyValue("--distance"));
+    sibling.style.setProperty("--push", Math.sign(distance - center));
+  }
+  thumb.classList.add("expanded");
+}
+
+async function animateGenre(outgoing) {
+  const motions = [];
+  const active = { outgoing, motions };
+  transition = active;
+  strip.style.visibility = "hidden";
+  const previews = strip.querySelectorAll("button:not([hidden]) img");
+  await Promise.allSettled(
+    Array.from(previews, (image) => {
+      image.loading = "eager";
+      return image.decode();
+    }),
+  );
+  if (transition !== active) return;
+  strip.style.visibility = "";
+
+  for (const row of [outgoing, strip]) {
+    const entering = row === strip;
+    for (const thumb of row.children) {
+      if (thumb.hidden) continue;
+      const distance = Number(thumb.style.getPropertyValue("--distance"));
+      const center = { translate: "0% 0%", opacity: 1 };
+      const edge = {
+        translate: entering ? "210% -42%" : "-210% 42%",
+        opacity: 0,
+      };
+      motions.push(
+        thumb
+          .querySelector("span")
+          .animate(entering ? [edge, center] : [center, edge], {
+            duration: entering ? 490 : 340,
+            delay: (entering ? 315 : 0) + (previewRadius + distance) * 26,
+            easing: entering
+              ? "cubic-bezier(.18,.76,.25,1)"
+              : "cubic-bezier(.5,0,.8,.4)",
+            fill: "both",
+          }),
+      );
+    }
+  }
+  await Promise.allSettled(motions.map((motion) => motion.finished));
+  if (transition !== active) return;
+  finishTransition();
+  // The pointer may have stopped moving while the photos were sliding in.
+  const hovered = strip.querySelector("button:hover");
+  if (hovered && matchMedia("(hover: hover)").matches) expandPhoto(hovered);
+}
+
 function selectGenre(button) {
+  if (collection.length && button.getAttribute("aria-pressed") === "true")
+    return;
+  collapsePhotos();
+  let outgoing;
+  if (transition && !transition.motions.length) {
+    // Keep the last visible row when a newer selection supersedes a pending load.
+    outgoing = transition.outgoing;
+  } else if (collection.length && !reduced.matches) {
+    finishTransition();
+    outgoing = document.createElement("div");
+    outgoing.className = "strip absolute inset-0 m-auto w-full";
+    outgoing.inert = true;
+    strip.before(outgoing);
+    outgoing.append(...strip.children);
+  }
   for (const item of genres)
     item.setAttribute("aria-pressed", String(item === button));
   const genre = button.dataset.genre;
@@ -584,36 +757,43 @@ function selectGenre(button) {
       ...files,
     ]),
   ];
+  // Repeat whole sets so the order stays continuous across the wrap point.
+  const copies = Math.ceil((2 * previewRadius + 1) / collection.length);
+  const slots = copies * collection.length;
   strip.replaceChildren(
-    ...collection.map((file, index) => {
+    ...Array.from({ length: slots }, (_, slot) => {
+      const index = slot % collection.length;
+      const file = collection[index];
       const thumb = document.createElement("button");
       thumb.setAttribute("aria-label", label + ", кадр " + (index + 1));
       const slide = document.createElement("span");
       slide.append(picture(file, "", "(max-width:768px) 49vw, 22vw", true));
       thumb.append(slide);
-      thumb.onpointerenter = (e) => {
-        if (e.pointerType === "mouse" && !drag) {
-          for (const sibling of strip.children) {
-            const direction = Math.sign(
-              Number(sibling.style.getPropertyValue("--distance")) -
-                Number(thumb.style.getPropertyValue("--distance")),
-            );
-            sibling.style.setProperty("--push", direction);
-          }
-          strip.classList.add("expanded");
+      thumb.onclick = async (event) => {
+        if (event.detail !== 0 && suppressPhotoClick) return;
+        // Leave the card visible until its animated copy is ready.
+        const preview = new Image();
+        pendingPreview = preview;
+        const src = slide.querySelector("img").currentSrc;
+        if (!reduced.matches && src) {
+          preview.src = src;
+          await preview.decode().catch(() => {});
         }
-      };
-      thumb.onpointerleave = () => strip.classList.remove("expanded");
-      thumb.onclick = () => {
-        renderFrame(index);
+        if (pendingPreview !== preview || thumb.parentElement !== strip) return;
+        pendingPreview = null;
+        openedByKeyboard = event.detail === 0;
+        renderFrame(slot);
+        ScrollSmoother.get()?.paused(true);
         dialog.showModal();
-        zoom(thumb);
+        if (preview.naturalWidth) zoom(thumb, false, preview);
+        collapsePhotos();
       };
       return thumb;
     }),
   );
   position = 0;
   move(0);
+  if (outgoing) animateGenre(outgoing);
 }
 for (const button of genres) button.onclick = () => selectGenre(button);
 for (const button of document.querySelectorAll("[data-step]"))
@@ -621,9 +801,23 @@ for (const button of document.querySelectorAll("[data-step]"))
 async function closeFrame() {
   if (closing) return;
   closing = true;
-  const target = strip.children[openedIndex];
-  if (!lightbox.querySelector(":scope > img")) await zoom(target, true);
+  cancelAnimationFrame(animation);
+  position = destination;
+  update();
+  const target = strip.children[openedSlot];
+  for (const motion of target.getAnimations({ subtree: true })) motion.finish();
+  await zoom(target, true);
+  if (!openedByKeyboard) {
+    target.classList.add("pointer-return");
+    target.addEventListener(
+      "blur",
+      () => target.classList.remove("pointer-return"),
+      { once: true },
+    );
+  }
+  target.style.visibility = "";
   dialog.close();
+  ScrollSmoother.get()?.paused(false);
   lightbox.replaceChildren();
   target.focus({ preventScroll: true });
   closing = false;
@@ -633,22 +827,41 @@ dialog.oncancel = (e) => {
   e.preventDefault();
   closeFrame();
 };
+strip.onkeydown = (event) => event.target.classList.remove("pointer-return");
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") pendingPreview = null;
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const rect = strip.getBoundingClientRect();
   if (!dialog.open && (rect.bottom < 0 || rect.top > innerHeight)) return;
   if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+    finishTransition();
     e.preventDefault();
     step(e.key === "ArrowRight" ? 1 : -1);
     if (!dialog.open && strip.contains(document.activeElement))
       strip.children[wrap(destination)].focus({ preventScroll: true });
   }
 });
+// A click follows pointerup, after the drag state has already been cleared.
+function checkPhotoMovement(event) {
+  const threshold = event.pointerType === "mouse" ? 4 : 6;
+  if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= threshold)
+    suppressPhotoClick = true;
+}
 for (const surface of [strip, lightbox]) {
   surface.onpointerdown = (e) => {
     if (e.button !== 0 || !e.isPrimary) return;
+    finishTransition();
+    if (surface === strip) {
+      suppressPhotoClick = coasting;
+      if (coasting) {
+        cancelAnimationFrame(animation);
+        coasting = false;
+        surface.setPointerCapture(e.pointerId);
+      }
+    }
     drag = {
       x: e.clientX,
+      y: e.clientY,
       last: e.clientX,
       time: e.timeStamp,
       origin: position,
@@ -658,11 +871,12 @@ for (const surface of [strip, lightbox]) {
   };
   surface.onpointermove = (e) => {
     if (!drag || !e.isPrimary || !e.buttons) return;
+    if (surface === strip) checkPhotoMovement(e);
     const dx = drag.x - e.clientX;
     if (!drag.moved && Math.abs(dx) < 6) return;
     if (!drag.moved) {
       surface.setPointerCapture(e.pointerId);
-      strip.classList.remove("expanded");
+      collapsePhotos();
       cancelAnimationFrame(animation);
       drag.moved = true;
     }
@@ -678,6 +892,7 @@ for (const surface of [strip, lightbox]) {
   };
   surface.onpointerup = (e) => {
     if (!drag || !e.isPrimary) return;
+    if (surface === strip) checkPhotoMovement(e);
     if (drag.moved) {
       if (dialog.open) {
         if (Math.abs(drag.x - e.clientX) > 35)
@@ -691,8 +906,10 @@ for (const surface of [strip, lightbox]) {
                 ? Math.max(-3, Math.min(3, drag.velocity * 165))
                 : 0),
           ),
+          true,
         );
-    }
+    } else if (surface === strip && suppressPhotoClick)
+      move(Math.round(position));
     drag = null;
   };
   surface.onpointercancel = () => {

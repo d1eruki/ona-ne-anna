@@ -278,6 +278,9 @@ footer::after {
 #portfolio h2:not(:has(canvas)) {
   color: var(--color-decor);
 }
+.strip button.pointer-return:focus {
+  outline: none;
+}
 h1 {
   font-size: var(--title-size);
   line-height: 1.36;
@@ -313,23 +316,18 @@ h1 {
   pointer-events: none;
   width: 100%;
   height: 100%;
-  transform: perspective(65vw) rotateY(-38deg);
+  transform: translateX(calc(var(--push, 0) * 39%)) perspective(65vw)
+    rotateY(-38deg);
   transition: transform 0.44s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 .strip img {
   object-position: 50% 30%;
 }
 @media (hover: hover) {
-  .strip button {
-    transition: translate 0.44s cubic-bezier(0.2, 0.75, 0.25, 1);
-  }
-  .strip.expanded button {
-    translate: calc(var(--push) * 39%) 0;
-  }
-  .strip.expanded button:hover {
+  .strip button.expanded {
     z-index: 2;
   }
-  .strip.expanded button:hover span {
+  .strip button.expanded span {
     transform: translateY(calc(var(--distance) * 11%)) perspective(65vw)
       rotateY(0deg) scale(1.46);
     pointer-events: auto;
@@ -339,7 +337,7 @@ h1 {
   @apply whitespace-nowrap font-bold uppercase text-[clamp(.65rem,3.25vw,1.5rem)] py-2;
 }
 .genres button[aria-pressed="false"] {
-  opacity: 0.53;
+  opacity: 0.64;
 }
 .genres button:hover {
   opacity: 1;
@@ -394,7 +392,8 @@ dialog::backdrop {
     width: 31vw;
   }
   .strip span {
-    transform: perspective(150vw) rotateY(-28deg);
+    transform: translateX(calc(var(--push, 0) * 39%)) perspective(150vw)
+      rotateY(-28deg);
   }
 }
 @media (max-aspect-ratio: 4/5) {
