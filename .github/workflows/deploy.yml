@@ -29,6 +29,7 @@ jobs:
       manifest: ${{ steps.select.outputs.manifest }}
       build: ${{ steps.select.outputs.build }}
       deploy: ${{ steps.select.outputs.deploy }}
+      lighthouse: ${{ steps.select.outputs.lighthouse }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -159,7 +160,8 @@ jobs:
 
   lighthouse:
     name: Start independent Lighthouse audit
-    needs: deploy
+    needs: [plan, deploy]
+    if: needs.plan.outputs.lighthouse != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
