@@ -1,6 +1,19 @@
 import { createI18n } from "vue-i18n";
+import { alt } from "./content/media.json";
 import ru from "./locales/ru.json";
 import en from "./locales/en.json";
+
+const altPaths = new Map(
+  Object.entries(alt).map(([key, image]) => [image, key.split(".").slice(1)]),
+);
+
+// A missing description stays empty even when other copy falls back to Russian.
+export function imageAlt(image, locale) {
+  const messages = locale === "en" ? en : ru;
+  return (
+    altPaths.get(image)?.reduce((value, part) => value?.[part], messages) ?? ""
+  );
+}
 
 // Site copy is literal text, including @, | and braces.
 function literalMessages(tree) {

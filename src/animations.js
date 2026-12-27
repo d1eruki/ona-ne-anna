@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 
+import { imageAlt } from "./i18n.js";
 import { assets } from "./content/media.json";
 
 const filesByPath = import.meta.glob(
@@ -33,14 +34,13 @@ export function setupAnimations(t) {
   const order = [26, 7, 13, 2, 16, 11, 3, 27, 4, 1, 22, 10, 25];
   const studioFile = (n) => `image.home.studio.studio-${pad(n)}`;
   let collection = [],
-    current = 0,
-    label;
+    current = 0;
 
-  function picture(file, alt, sizes, lazy = false) {
+  function picture(file, sizes, lazy = false) {
     const data = photos[file];
     const frame = document.createElement("picture");
     const img = new Image();
-    img.alt = alt;
+    img.alt = imageAlt(file, document.documentElement.lang);
     if (lazy) img.loading = "lazy";
     if (typeof data !== "string") {
       for (const [format, set] of Object.entries(data.sources)) {
@@ -69,19 +69,13 @@ export function setupAnimations(t) {
   portrait.append(
     picture(
       "image.home.hero.left-hand",
-      "",
       "(prefers-reduced-motion: no-preference) 4096px, " + portraitSizes,
     ),
-    picture(bodyFile, t("home.hero.bodyAlt"), portraitSizes),
+    picture(bodyFile, portraitSizes),
   );
   $(".cover").append(portrait);
   $(".portrait").append(
-    picture(
-      "image.home.about.portrait",
-      t("home.about.portraitAlt"),
-      "(max-width:768px) 80vw, 36vw",
-      true,
-    ),
+    picture("image.home.about.portrait", "(max-width:768px) 80vw, 36vw", true),
   );
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   import("./metallic-title.js")
@@ -787,13 +781,7 @@ export function setupAnimations(t) {
     openedSlot = slot;
     strip.children[slot].style.visibility = "hidden";
     const index = slot % collection.length;
-    lightbox.replaceChildren(
-      picture(
-        collection[index],
-        label + ", " + t("home.gallery.frame") + " " + (index + 1),
-        "100vw",
-      ),
-    );
+    lightbox.replaceChildren(picture(collection[index], "100vw"));
     $("dialog output").value = pad(index + 1) + " / " + pad(collection.length);
   }
 
@@ -1028,7 +1016,7 @@ export function setupAnimations(t) {
     for (const item of genres)
       item.setAttribute("aria-pressed", String(item === button));
     const genre = button.dataset.genre;
-    label = button.textContent.trim();
+    const label = button.textContent.trim();
     const files = Object.keys(photos)
       .filter((path) => path.startsWith("image.home." + genre + "."))
       .sort();
@@ -1051,7 +1039,7 @@ export function setupAnimations(t) {
           label + ", " + t("home.gallery.frame") + " " + (index + 1),
         );
         const slide = document.createElement("span");
-        slide.append(picture(file, "", "(max-width:768px) 49vw, 22vw", true));
+        slide.append(picture(file, "(max-width:768px) 49vw, 22vw", true));
         thumb.append(slide);
         thumb.onclick = async (event) => {
           if (event.detail !== 0 && suppressPhotoClick) return;

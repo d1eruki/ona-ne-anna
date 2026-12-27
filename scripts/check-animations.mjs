@@ -6,6 +6,25 @@ import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { preview } from "vite";
 
+import media from "../src/content/media.json" with { type: "json" };
+import ru from "../src/locales/ru.json" with { type: "json" };
+
+const descriptions = new Map(
+  Object.entries(media.alt).map(([key, image]) => {
+    const text = key
+      .split(".")
+      .slice(1)
+      .reduce((value, part) => value[part], ru);
+    assert.equal(typeof text, "string", key);
+    return [image, text];
+  }),
+);
+assert.equal(descriptions.size, Object.keys(media.alt).length);
+assert.deepEqual(
+  new Set(descriptions.keys()),
+  new Set(Object.keys(media.assets)),
+);
+
 const outDir = resolve(process.argv[2] ?? "dist");
 const html = parse(await readFile(resolve(outDir, "index.html"), "utf8"));
 const copy = [];
@@ -102,6 +121,14 @@ try {
       state: "attached",
     });
     await page.waitForTimeout(900);
+    assert.deepEqual(
+      await page
+        .locator(".hero-portrait img, .portrait img")
+        .evaluateAll((images) => images.map((img) => img.getAttribute("alt"))),
+      ["hero.left-hand", "hero.handless-body", "about.portrait"].map((key) =>
+        descriptions.get("image.home." + key),
+      ),
+    );
     const initial = await measure("initial");
     await shot("initial");
     assert.equal(
@@ -136,12 +163,35 @@ try {
           .getAttribute("aria-pressed"),
         "true",
       );
+      const expected = Array.from(descriptions)
+        .filter(([image]) => image.startsWith("image.home." + genre + "."))
+        .map(([, text]) => text);
+      const buttons = page.locator(".strip:not([inert]) button");
+      const frames = await buttons.evaluateAll((items) =>
+        items.map((item) => ({
+          label: item.getAttribute("aria-label"),
+          alt: item.querySelector("img").getAttribute("alt"),
+        })),
+      );
+      assert.ok(frames.every((frame) => frame.label?.trim()));
+      assert.deepEqual(
+        frames
+          .slice(0, expected.length)
+          .map((frame) => frame.alt)
+          .sort(),
+        expected.sort(),
+      );
     }
-    await page
+    const selected = page
       .locator(".strip:not([inert]) button:not([hidden])")
-      .first()
-      .evaluate((el) => el.click());
+      .first();
+    const selectedAlt = await selected.locator("img").getAttribute("alt");
+    await selected.evaluate((el) => el.click());
     await page.waitForSelector("dialog[open]");
+    assert.equal(
+      await page.locator(".lightbox picture img").getAttribute("alt"),
+      selectedAlt,
+    );
     const originalFrame = await page.locator("dialog output").textContent();
     await page.keyboard.press("ArrowRight");
     await page.waitForFunction(
