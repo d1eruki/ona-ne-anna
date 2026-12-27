@@ -1,3 +1,5 @@
+import fitty from "fitty";
+import { onSilverChange, pointer, silverShader } from "./silver.js";
 import {
   DataTexture,
   LinearFilter,
@@ -6,7 +8,6 @@ import {
   PlaneGeometry,
   Scene,
   ShaderMaterial,
-  Vector2,
   WebGLRenderer,
 } from "three";
 
@@ -44,10 +45,12 @@ function makeRelief(title, lines) {
   const baseline =
     (lineHeight + fontBoundingBoxAscent - fontBoundingBoxDescent) / 2;
 
-  // Swashes can extend beyond both the advance width and the line box.
-  // Keep the original text origin and leave room for the stroke and smoothing.
+  const stroke = em * 0.019;
   let side = 0;
   let padding = 0;
+
+  // Swashes can extend beyond both the advance width and the line box.
+  // Keep the original text origin and leave room for the stroke and smoothing.
   metrics.forEach((bounds, i) => {
     const y = baseline + i * lineHeight;
     side = Math.max(
@@ -68,11 +71,11 @@ function makeRelief(title, lines) {
   const scale = Math.min(400 / em, 4096 / boxWidth, 4096 / boxHeight);
   const width = (source.width = Math.ceil(boxWidth * scale));
   const height = (source.height = Math.ceil(boxHeight * scale));
-  ctx.scale(scale, scale);
+  ctx.scale(width / boxWidth, height / boxHeight);
   ctx.translate(side, padding);
   ctx.font = font;
   ctx.letterSpacing = spacing;
-  ctx.lineWidth = em * 0.019;
+  ctx.lineWidth = stroke;
   ctx.lineJoin = "round";
   lines.forEach((line, i) => {
     ctx.strokeText(line, 0, baseline + i * lineHeight);
@@ -132,7 +135,7 @@ function makeRelief(title, lines) {
   return { map, padding, side };
 }
 
-function silver(pointer) {
+function titleSilver() {
   return new ShaderMaterial({
     uniforms: { relief: { value: null }, pointer: { value: pointer } },
     transparent: true,
@@ -148,12 +151,9 @@ function silver(pointer) {
       }`,
     fragmentShader: `
       uniform sampler2D relief;
-      uniform vec2 pointer;
+      ${silverShader}
       varying vec2 vUv;
 
-      float highlight(float x,float width){
-        return exp(-x*x/(width*width));
-      }
       void main(){
         vec4 surface=texture2D(relief,vUv);
         if(surface.a==0.) discard;
@@ -161,19 +161,7 @@ function silver(pointer) {
         float d=surface.r;
         float curve=.75*(1.-d)/sqrt(max(.035,d*(2.-d)));
         vec3 n=normalize(vec3(slope*curve,1.));
-        vec3 view=normalize(vec3((vUv-.5)*vec2(.56,.32)-pointer*.18,-1.));
-        vec3 r=reflect(view,n);
-
-        // Broad overhead light above a warm, darker reflected floor.
-        float horizon=r.y-.24*r.x+.14*r.z+.62*(vUv.y-.5);
-        float panel=dot(r,vec3(.84,.22,.49));
-        vec3 floorColor=vec3(.24,.19,.17)*(.38+.62*smoothstep(-.85,.2,horizon));
-        floorColor*=1.-.91*highlight(panel-.72,.18);
-        vec3 metal=mix(floorColor,vec3(.55,.56,.58)+.4*highlight(horizon-.55,.24),smoothstep(.12,.4,horizon));
-        metal+=vec3(.38)*highlight(horizon-.32,.07)
-              +vec3(.55)*highlight(panel+.36,.075)
-              +vec3(.24)*highlight(horizon+.62,.09);
-        gl_FragColor=vec4(metal,surface.a);
+        gl_FragColor=vec4(silver(n,vUv),surface.a);
         #include <colorspace_fragment>
       }`,
   });
@@ -186,6 +174,12 @@ export async function mountTitles(titles, reduced) {
     style.fontSize + " " + style.fontFamily,
     Array.from(titles, (t) => t.textContent).join(""),
   );
+  // The renderer adds and removes canvases without changing the text.
+  fitty("[data-fit-title]", {
+    multiLine: false,
+    maxSize: Infinity,
+    observeMutations: false,
+  });
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", { alpha: true });
   if (!context) return;
@@ -193,9 +187,8 @@ export async function mountTitles(titles, reduced) {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
   camera.position.z = 1;
-  const pointer = new Vector2();
   const geometry = new PlaneGeometry(2, 2, 320, 100);
-  const material = silver(pointer);
+  const material = titleSilver();
   scene.add(new Mesh(geometry, material));
 
   // One WebGL context serves all headings. Each keeps its last frame on screen.
@@ -259,25 +252,7 @@ export async function mountTitles(titles, reduced) {
     output.ctx.canvas.remove();
     outputs.delete(title);
   }
-  const target = new Vector2();
-
-  let frame = 0;
-  let previous = 0;
-
-  function schedule() {
-    if (visible.size && !frame) frame = requestAnimationFrame(draw);
-  }
-  function draw(time) {
-    frame = 0;
-    const elapsed = previous ? time - previous : 16;
-    pointer.lerp(target, 1 - Math.exp(-elapsed / 75));
-    if (pointer.distanceToSquared(target) < 0.00001) {
-      pointer.copy(target);
-      previous = 0;
-    } else {
-      previous = time;
-      schedule();
-    }
+  function draw() {
     for (const title of visible) {
       if (
         getComputedStyle(title).visibility === "visible" ||
@@ -286,52 +261,29 @@ export async function mountTitles(titles, reduced) {
         paint(title);
     }
   }
-  function move(event) {
-    if (event.pointerType !== "mouse" || reduced.matches) return;
-    target.set(
-      (2 * event.clientX) / innerWidth - 1,
-      1 - (2 * event.clientY) / innerHeight,
-    );
-    schedule();
-  }
-  function resetMotion() {
-    pointer.set(0, 0);
-    target.set(0, 0);
-    schedule();
-  }
+  const unsubscribe = onSilverChange(reduced, draw);
   const visibility = new IntersectionObserver((entries) => {
-    const idle = !visible.size;
     for (const entry of entries) {
       if (entry.isIntersecting) visible.add(entry.target);
       else visible.delete(entry.target);
     }
-    if (visible.size) {
-      if (idle) pointer.copy(target);
-      schedule();
-    } else {
-      cancelAnimationFrame(frame);
-      frame = previous = 0;
-    }
+    draw();
   });
   const observer = new ResizeObserver((entries) => {
     for (const { target } of entries) release(target);
-    schedule();
+    draw();
   });
   for (const title of titles) {
     visibility.observe(title);
     observer.observe(title);
   }
-  window.addEventListener("pointermove", move, true);
-  reduced.addEventListener("change", resetMotion);
   canvas.addEventListener(
     "webglcontextlost",
     () => {
       outputs.forEach((_, title) => release(title));
       observer.disconnect();
-      cancelAnimationFrame(frame);
+      unsubscribe();
       visibility.disconnect();
-      window.removeEventListener("pointermove", move, true);
-      reduced.removeEventListener("change", resetMotion);
 
       geometry.dispose();
       material.dispose();

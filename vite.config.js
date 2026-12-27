@@ -1,4 +1,5 @@
 import { adminContent } from "./scripts/admin-content.mjs";
+import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { imagetools, resolveConfigs } from "vite-imagetools";
@@ -44,6 +45,7 @@ export default defineConfig(({ command }) => ({
   base: command === "build" ? "/ona-ne-anna/" : "/",
   server: { host: "0.0.0.0" },
   plugins: [
+    vue(),
     adminContent(),
     tailwindcss(),
     mobile,

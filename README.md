@@ -1,8 +1,8 @@
 # ONA NE ANNA
 
-Версия: 0.7.49
+Версия: 0.10.0
 
-Портфолио фотографа Анны Михайловой на HTML, Tailwind CSS и JavaScript. Сборка через Vite.
+Портфолио фотографа Анны Михайловой на Vue 3, Vue I18n, Tailwind CSS и GSAP. Сборка через Vite.
 
 Для локального запуска нужны Node.js 26.x и npm 11.x. Перед установкой задайте `NODE_AUTH_TOKEN` с правом GitHub `read:packages`.
 

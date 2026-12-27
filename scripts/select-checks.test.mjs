@@ -43,31 +43,15 @@ test("version-only changes skip deployment but dependencies do not", () => {
   );
   assert.ok(selectChecks(["package.json"], () => ["{}", "broken"]).deploy);
 });
-test("editor labels are separate from published replacements", () => {
-  const item = (value, group) =>
-    JSON.stringify({
-      schemaVersion: 1,
-      fields: [
-        { key: "title", type: "text", sourceValue: "old", value, group },
-      ],
-    });
-  const plan = selectChecks(["content-manifest.json"], () => [
-    item("a", "one"),
-    item("a", "two"),
-  ]);
-  assert.ok(plan.manifest && !plan.deploy);
-  for (const [a, b] of [
-    ["old", "new"],
-    ["new", "old"],
-    ["a", "b"],
+test("locale, media and template changes validate and build", () => {
+  for (const path of [
+    "src/locales/ru.json",
+    "src/locales/en.json",
+    "src/content/media.json",
+    "scripts/admin-content.mjs",
+    "index.html",
   ]) {
-    assert.ok(
-      selectChecks(["content-manifest.json"], () => [item(a), item(b)]).deploy,
-    );
+    const result = selectChecks([path]);
+    assert.ok(result.manifest && result.build && result.deploy, path);
   }
-});
-test("generation alone verifies the manifest, while site changes build", () => {
-  const rules = ["scripts/generate-content-manifest.mjs"];
-  assert.ok(selectChecks(rules).manifest && !selectChecks(rules).build);
-  assert.ok(selectChecks([...rules, "scripts/admin-content.mjs"]).deploy);
 });

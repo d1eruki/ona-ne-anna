@@ -1,0 +1,235 @@
+{
+  "assets": {
+    "image.home.about.portrait": "assets/images/decor/about-portrait.jpg",
+    "image.home.hero.handless-body": "assets/images/decor/hero-body.png",
+    "image.home.hero.left-hand": "assets/images/decor/hero-hand.png",
+    "image.home.outside.cover": "assets/images/outside/cover.jpg",
+    "image.home.outside.outside-01": "assets/images/outside/outside-01.jpg",
+    "image.home.outside.outside-02": "assets/images/outside/outside-02.jpg",
+    "image.home.outside.outside-03": "assets/images/outside/outside-03.jpg",
+    "image.home.outside.outside-04": "assets/images/outside/outside-04.jpg",
+    "image.home.outside.outside-05": "assets/images/outside/outside-05.jpg",
+    "image.home.outside.outside-06": "assets/images/outside/outside-06.jpg",
+    "image.home.outside.outside-07": "assets/images/outside/outside-07.jpg",
+    "image.home.pregnancy.cover": "assets/images/pregnancy/cover.jpg",
+    "image.home.pregnancy.pregnancy-01": "assets/images/pregnancy/pregnancy-01.jpg",
+    "image.home.pregnancy.pregnancy-02": "assets/images/pregnancy/pregnancy-02.jpg",
+    "image.home.pregnancy.pregnancy-03": "assets/images/pregnancy/pregnancy-03.jpg",
+    "image.home.pregnancy.pregnancy-04": "assets/images/pregnancy/pregnancy-04.jpg",
+    "image.home.pregnancy.pregnancy-05": "assets/images/pregnancy/pregnancy-05.jpg",
+    "image.home.pregnancy.pregnancy-06": "assets/images/pregnancy/pregnancy-06.jpg",
+    "image.home.pregnancy.pregnancy-07": "assets/images/pregnancy/pregnancy-07.jpg",
+    "image.home.pregnancy.pregnancy-08": "assets/images/pregnancy/pregnancy-08.jpg",
+    "image.home.pregnancy.pregnancy-09": "assets/images/pregnancy/pregnancy-09.jpg",
+    "image.home.pregnancy.pregnancy-10": "assets/images/pregnancy/pregnancy-10.jpg",
+    "image.home.pregnancy.pregnancy-11": "assets/images/pregnancy/pregnancy-11.jpg",
+    "image.home.pregnancy.pregnancy-12": "assets/images/pregnancy/pregnancy-12.jpg",
+    "image.home.pregnancy.pregnancy-13": "assets/images/pregnancy/pregnancy-13.jpg",
+    "image.home.pregnancy.pregnancy-14": "assets/images/pregnancy/pregnancy-14.jpg",
+    "image.home.studio.studio-01": "assets/images/studio/studio-01.jpg",
+    "image.home.studio.studio-02": "assets/images/studio/studio-02.jpg",
+    "image.home.studio.studio-03": "assets/images/studio/studio-03.jpg",
+    "image.home.studio.studio-04": "assets/images/studio/studio-04.jpg",
+    "image.home.studio.studio-05": "assets/images/studio/studio-05.jpg",
+    "image.home.studio.studio-06": "assets/images/studio/studio-06.jpg",
+    "image.home.studio.studio-07": "assets/images/studio/studio-07.jpg",
+    "image.home.studio.studio-08": "assets/images/studio/studio-08.jpg",
+    "image.home.studio.studio-09": "assets/images/studio/studio-09.jpg",
+    "image.home.studio.studio-10": "assets/images/studio/studio-10.jpg",
+    "image.home.studio.studio-11": "assets/images/studio/studio-11.jpg",
+    "image.home.studio.studio-12": "assets/images/studio/studio-12.jpg",
+    "image.home.studio.studio-13": "assets/images/studio/studio-13.jpg",
+    "image.home.studio.studio-14": "assets/images/studio/studio-14.jpg",
+    "image.home.studio.studio-15": "assets/images/studio/studio-15.jpg",
+    "image.home.studio.studio-16": "assets/images/studio/studio-16.jpg",
+    "image.home.studio.studio-17": "assets/images/studio/studio-17.jpg",
+    "image.home.studio.studio-18": "assets/images/studio/studio-18.jpg",
+    "image.home.studio.studio-19": "assets/images/studio/studio-19.jpg",
+    "image.home.studio.studio-20": "assets/images/studio/studio-20.jpg",
+    "image.home.studio.studio-21": "assets/images/studio/studio-21.jpg",
+    "image.home.studio.studio-22": "assets/images/studio/studio-22.jpg",
+    "image.home.studio.studio-23": "assets/images/studio/studio-23.jpg",
+    "image.home.studio.studio-24": "assets/images/studio/studio-24.jpg",
+    "image.home.studio.studio-25": "assets/images/studio/studio-25.jpg",
+    "image.home.studio.studio-26": "assets/images/studio/studio-26.jpg",
+    "image.home.studio.studio-27": "assets/images/studio/studio-27.jpg"
+  },
+  "groups": [
+    {
+      "section": "Главная",
+      "group": "Логотип",
+      "pagePath": "/",
+      "keys": ["ru.home.header.logo"]
+    },
+    {
+      "section": "Главная",
+      "group": "Первый экран",
+      "pagePath": "/",
+      "keys": [
+        "ru.home.hero.title",
+        "ru.home.hero.name",
+        "ru.home.header.book",
+        "ru.home.hero.scrollHint"
+      ]
+    },
+    {
+      "section": "Главная",
+      "group": "Портфолио",
+      "pagePath": "/",
+      "keys": [
+        "ru.home.portfolio.title",
+        "ru.home.portfolio.studio",
+        "ru.home.portfolio.pregnancy",
+        "ru.home.portfolio.outside"
+      ]
+    },
+    {
+      "section": "Главная",
+      "group": "Обо мне",
+      "pagePath": "/",
+      "keys": [
+        "ru.home.about.title",
+        "ru.home.about.intro",
+        "ru.home.about.experience"
+      ]
+    },
+    {
+      "section": "Главная",
+      "group": "Цены",
+      "pagePath": "/",
+      "keys": [
+        "ru.home.prices.title",
+        "ru.home.prices.shortDuration",
+        "ru.home.prices.shortRetouch",
+        "ru.home.prices.shortCost",
+        "ru.home.prices.standardDuration",
+        "ru.home.prices.standardRetouch",
+        "ru.home.prices.standardCost",
+        "ru.home.prices.extendedDuration",
+        "ru.home.prices.extendedRetouch",
+        "ru.home.prices.extendedCost",
+        "ru.home.prices.included",
+        "ru.home.prices.extra",
+        "ru.home.prices.studio",
+        "ru.home.prices.studioCost",
+        "ru.home.prices.makeup",
+        "ru.home.prices.makeupCost",
+        "ru.home.prices.style",
+        "ru.home.prices.styleCost",
+        "ru.home.prices.book"
+      ]
+    },
+    {
+      "section": "Контакты",
+      "landmark": "footer",
+      "keys": [
+        "ru.home.contacts.brand",
+        "ru.home.contacts.title",
+        "ru.home.contacts.telegram",
+        "ru.home.contacts.vk",
+        "ru.home.contacts.top"
+      ]
+    },
+    {
+      "section": "Главная",
+      "group": "Просмотр фотографий",
+      "pagePath": "/",
+      "keys": [
+        "ru.home.gallery.close",
+        "ru.home.gallery.previous",
+        "ru.home.gallery.next"
+      ]
+    },
+    {
+      "section": "Главная",
+      "group": "Обо мне",
+      "pagePath": "/",
+      "keys": ["image.home.about.portrait", "ru.home.about.portraitAlt"]
+    },
+    {
+      "section": "Главная",
+      "group": "Первый экран",
+      "pagePath": "/",
+      "keys": [
+        "image.home.hero.handless-body",
+        "image.home.hero.left-hand",
+        "ru.home.hero.bodyAlt"
+      ]
+    },
+    {
+      "section": "Главная",
+      "group": "На локации",
+      "pagePath": "/",
+      "keys": [
+        "image.home.outside.cover",
+        "image.home.outside.outside-01",
+        "image.home.outside.outside-02",
+        "image.home.outside.outside-03",
+        "image.home.outside.outside-04",
+        "image.home.outside.outside-05",
+        "image.home.outside.outside-06",
+        "image.home.outside.outside-07"
+      ]
+    },
+    {
+      "section": "Главная",
+      "group": "Беременность",
+      "pagePath": "/",
+      "keys": [
+        "image.home.pregnancy.cover",
+        "image.home.pregnancy.pregnancy-01",
+        "image.home.pregnancy.pregnancy-02",
+        "image.home.pregnancy.pregnancy-03",
+        "image.home.pregnancy.pregnancy-04",
+        "image.home.pregnancy.pregnancy-05",
+        "image.home.pregnancy.pregnancy-06",
+        "image.home.pregnancy.pregnancy-07",
+        "image.home.pregnancy.pregnancy-08",
+        "image.home.pregnancy.pregnancy-09",
+        "image.home.pregnancy.pregnancy-10",
+        "image.home.pregnancy.pregnancy-11",
+        "image.home.pregnancy.pregnancy-12",
+        "image.home.pregnancy.pregnancy-13",
+        "image.home.pregnancy.pregnancy-14"
+      ]
+    },
+    {
+      "section": "Главная",
+      "group": "Студия",
+      "pagePath": "/",
+      "keys": [
+        "image.home.studio.studio-01",
+        "image.home.studio.studio-02",
+        "image.home.studio.studio-03",
+        "image.home.studio.studio-04",
+        "image.home.studio.studio-05",
+        "image.home.studio.studio-06",
+        "image.home.studio.studio-07",
+        "image.home.studio.studio-08",
+        "image.home.studio.studio-09",
+        "image.home.studio.studio-10",
+        "image.home.studio.studio-11",
+        "image.home.studio.studio-12",
+        "image.home.studio.studio-13",
+        "image.home.studio.studio-14",
+        "image.home.studio.studio-15",
+        "image.home.studio.studio-16",
+        "image.home.studio.studio-17",
+        "image.home.studio.studio-18",
+        "image.home.studio.studio-19",
+        "image.home.studio.studio-20",
+        "image.home.studio.studio-21",
+        "image.home.studio.studio-22",
+        "image.home.studio.studio-23",
+        "image.home.studio.studio-24",
+        "image.home.studio.studio-25",
+        "image.home.studio.studio-26",
+        "image.home.studio.studio-27"
+      ]
+    }
+  ],
+  "alt": {
+    "ru.home.hero.bodyAlt": "image.home.hero.handless-body",
+    "ru.home.about.portraitAlt": "image.home.about.portrait"
+  }
+}
