@@ -25,7 +25,7 @@ function Copy({ as, path, highlights }) {
     start = index + phrase.length;
   }
   append(value.slice(start));
-  return h(as, { "data-content": path }, nodes);
+  return h(as, { "data-content": "home." + path }, nodes);
 }
 Copy.props = ["as", "path", "highlights"];
 </script>
@@ -33,14 +33,18 @@ Copy.props = ["as", "path", "highlights"];
   <Copy
     as="a"
     path="header.logo"
+    data-content-group="logo"
+    data-content-title="Logo"
     href="#top"
     class="fixed left-[4vw] top-0 z-20 grid size-[1.5em] place-items-center bg-black text-white font-gothic text-[clamp(2.25rem,3.2vw,4rem)] leading-none"
-    aria-label="ONA NE ANNA"
+    :aria-label="t('home.header.logoLabel')"
   />
   <div id="smooth-wrapper">
     <div id="smooth-content" class="relative">
       <main id="top">
         <section
+          data-content-group="hero"
+          data-content-title="Hero"
           class="poster relative isolate bg-white grid min-h-svh place-items-center overflow-hidden"
           :aria-label="t('home.hero.label')"
         >
@@ -251,6 +255,8 @@ Copy.props = ["as", "path", "highlights"];
     </div>
   </div>
   <dialog
+    data-content-group="gallery"
+    data-content-title="Photo viewer"
     class="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-white text-ink"
     :aria-label="t('home.gallery.label')"
   >

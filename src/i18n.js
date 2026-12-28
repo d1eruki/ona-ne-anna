@@ -78,3 +78,12 @@ export function preferredLocale() {
   }
   return "ru";
 }
+
+export function pageMetadata(t) {
+  return {
+    title: t("home.seo.title"),
+    description: t("home.seo.description"),
+    siteName: t("home.seo.siteName"),
+    socialDescription: t("home.seo.socialDescription"),
+  };
+}

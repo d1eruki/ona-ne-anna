@@ -1,3 +1,4 @@
+import { structurePlugin } from "@d1eruki/content-manifest/vite-plugin";
 import { adminContent } from "./scripts/admin-content.mjs";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
@@ -45,6 +46,7 @@ export default defineConfig(({ command }) => ({
   base: command === "build" ? "/ona-ne-anna/" : "/",
   server: { host: "0.0.0.0" },
   plugins: [
+    structurePlugin(),
     vue(),
     adminContent(),
     tailwindcss(),

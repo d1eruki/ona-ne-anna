@@ -26,10 +26,20 @@ export function adminContent() {
           }));
         try {
           const { default: App } = await server.ssrLoadModule("/src/App.vue");
-          const { makeI18n } = await server.ssrLoadModule("/src/i18n.js");
-          const markup = await renderToString(
-            createSSRApp(App).use(makeI18n()),
+          const { makeI18n, pageMetadata } =
+            await server.ssrLoadModule("/src/i18n.js");
+          const i18n = makeI18n();
+          const seo = pageMetadata(i18n.global.t);
+          html = html.replace(
+            /\{\{(title|description|siteName|socialDescription)\}\}/g,
+            (_, key) =>
+              seo[key]
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;"),
           );
+          const markup = await renderToString(createSSRApp(App).use(i18n));
           return html.replace("<!--app-html-->", () => markup);
         } finally {
           if (!ctx.server) await server.close();

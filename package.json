@@ -1,6 +1,6 @@
 {
   "name": "ona-ne-anna",
-  "version": "0.10.2",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,7 @@
     "check:animations": "node scripts/check-animations.mjs"
   },
   "devDependencies": {
-    "@d1eruki/content-manifest": "0.6.1",
+    "@d1eruki/content-manifest": "0.7.0",
     "@fontsource-variable/golos-text": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "lighthouse": "^13.9.1",

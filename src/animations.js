@@ -39,6 +39,7 @@ export function setupAnimations(t) {
   function picture(file, sizes, lazy = false) {
     const data = photos[file];
     const frame = document.createElement("picture");
+    frame.dataset.content = file;
     const img = new Image();
     img.alt = imageAlt(file, document.documentElement.lang);
     if (lazy) img.loading = "lazy";
