@@ -1,6 +1,6 @@
 {
   "name": "ona-ne-anna",
-  "version": "0.12.1",
+  "version": "0.12.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,19 +14,19 @@
     "check:animations": "node scripts/check-animations.mjs"
   },
   "devDependencies": {
-    "@d1eruki/content-manifest": "0.8.0",
+    "@d1eruki/content-manifest": "0.9.2",
     "@fontsource-variable/golos-text": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.2",
     "lighthouse": "^13.9.1",
     "ona-gothic": "github:d1eruki/ONAGothic#v0.1.1",
     "parse5": "8.1.1",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "sharp": "0.35.6",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.5",
-    "vite-imagetools": "^12.0.2",
-    "@vitejs/plugin-vue": "^6.1.2",
-    "playwright": "^1.66.1"
+    "vite-imagetools": "^12.0.2"
   },
   "engines": {
     "node": "26.x",

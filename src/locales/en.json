@@ -1,1 +1,22 @@
-{}
+{
+  "editorNavigation": {
+    "groups": {
+      "logo": "Logo",
+      "hero": "Hero",
+      "gallery": "Photo viewer",
+      "footer": "Footer",
+      "seo": "SEO"
+    }
+  },
+  "home": {
+    "portfolio": {
+      "title": "Portfolio"
+    },
+    "about": {
+      "title": "About me"
+    },
+    "prices": {
+      "title": "Prices"
+    }
+  }
+}

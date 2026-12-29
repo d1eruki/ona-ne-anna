@@ -37,16 +37,7 @@ export function makeI18n() {
   });
 }
 
-function hasTranslation(value) {
-  if (typeof value === "string") return value.trim().length > 0;
-  return (
-    value !== null &&
-    typeof value === "object" &&
-    Object.values(value).some(hasTranslation)
-  );
-}
-
-export const hasEnglish = hasTranslation(en);
+export const hasEnglish = import.meta.env?.CONTENT_HAS_ENGLISH === true;
 
 // Rebuild the canvas text and scroll positions with the newly selected copy.
 export function selectLocale(locale) {

@@ -125,5 +125,14 @@
       "siteName": "ONA NE ANNA",
       "socialDescription": "Женский портрет, студийные и выездные фотосессии, съёмки беременности."
     }
+  },
+  "editorNavigation": {
+    "groups": {
+      "logo": "Логотип",
+      "hero": "Первый экран",
+      "gallery": "Просмотр фотографий",
+      "footer": "Подвал",
+      "seo": "SEO"
+    }
   }
 }

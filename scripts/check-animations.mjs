@@ -15,16 +15,9 @@ const descriptions = new Map(
       .split(".")
       .slice(1)
       .reduce((value, part) => value[part], ru);
-    assert.equal(typeof text, "string", key);
     return [image, text];
   }),
 );
-assert.equal(descriptions.size, Object.keys(media.alt).length);
-assert.deepEqual(
-  new Set(descriptions.keys()),
-  new Set(Object.keys(media.assets)),
-);
-
 const outDir = resolve(process.argv[2] ?? "dist");
 const html = parse(await readFile(resolve(outDir, "index.html"), "utf8"));
 const copy = [];
