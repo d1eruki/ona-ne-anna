@@ -30,16 +30,52 @@
     html {
       --hand-1x: url("../assets/icons/cursor-hand-48.png");
       --hand-2x: url("../assets/icons/cursor-hand-96.png");
+      --hand-nw: image-set(
+        url("../assets/icons/cursor-hand-nw-1x.png") 1x,
+        url("../assets/icons/cursor-hand-nw-2x.png") 2x
+      );
+      --hand-ne: image-set(
+        url("../assets/icons/cursor-hand-ne-1x.png") 1x,
+        url("../assets/icons/cursor-hand-ne-2x.png") 2x
+      );
+      --hand-sw: image-set(
+        url("../assets/icons/cursor-hand-sw-1x.png") 1x,
+        url("../assets/icons/cursor-hand-sw-2x.png") 2x
+      );
+      --hand-se: image-set(
+        url("../assets/icons/cursor-hand-se-1x.png") 1x,
+        url("../assets/icons/cursor-hand-se-2x.png") 2x
+      );
       --hand-cursor: var(--hand-1x) 5 0;
     }
     html:active,
     html:has(dialog:active) {
       --hand-1x: url("../assets/icons/cursor-hand-pressed-48.png");
       --hand-2x: url("../assets/icons/cursor-hand-pressed-96.png");
+      --hand-nw: image-set(
+        url("../assets/icons/cursor-hand-pressed-nw-1x.png") 1x,
+        url("../assets/icons/cursor-hand-pressed-nw-2x.png") 2x
+      );
+      --hand-ne: image-set(
+        url("../assets/icons/cursor-hand-pressed-ne-1x.png") 1x,
+        url("../assets/icons/cursor-hand-pressed-ne-2x.png") 2x
+      );
+      --hand-sw: image-set(
+        url("../assets/icons/cursor-hand-pressed-sw-1x.png") 1x,
+        url("../assets/icons/cursor-hand-pressed-sw-2x.png") 2x
+      );
+      --hand-se: image-set(
+        url("../assets/icons/cursor-hand-pressed-se-1x.png") 1x,
+        url("../assets/icons/cursor-hand-pressed-se-2x.png") 2x
+      );
     }
     @supports (cursor: image-set(url("") 1x) 5 0, default) {
       html {
-        --hand-cursor: image-set(var(--hand-1x) 1x, var(--hand-2x) 2x) 5 0;
+        /* Chromium skips candidates that extend beyond the viewport. */
+        --hand-cursor:
+          image-set(var(--hand-1x) 1x, var(--hand-2x) 2x) 5 0,
+          var(--hand-nw) 0 0, var(--hand-ne) 39 0, var(--hand-sw) 0 41,
+          var(--hand-se) 39 41;
       }
     }
     *,
