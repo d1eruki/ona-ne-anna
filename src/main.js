@@ -1,6 +1,4 @@
 import "@fontsource-variable/golos-text";
-import "ona-gothic";
-import "./styles.css";
 import { createSSRApp, nextTick } from "vue";
 import App from "./App.vue";
 import { makeI18n, pageMetadata, preferredLocale } from "./i18n.js";
@@ -18,4 +16,7 @@ document.querySelector('meta[property="og:title"]').content = seo.title;
 document.querySelector('meta[property="og:description"]').content =
   seo.socialDescription;
 document.querySelector('meta[property="og:site_name"]').content = seo.siteName;
-nextTick(() => setupAnimations(i18n.global.t));
+nextTick(() => setupAnimations(i18n.global.t)).catch((error) => {
+  document.documentElement.removeAttribute("data-loading");
+  console.error("Page initialization failed", error);
+});

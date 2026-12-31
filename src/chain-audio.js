@@ -2,12 +2,17 @@ import chainUrl from "../assets/audio/chain.wav";
 
 let context, buffer, loading;
 
+export function audioContext() {
+  if (window.AudioContext) context ??= new AudioContext();
+  return context;
+}
+
 export function setupChainAudio() {
   if (!window.AudioContext) return;
   async function unlock(event) {
     if (!event.isTrusted || (buffer && context.state === "running")) return;
     try {
-      context ??= new AudioContext();
+      audioContext();
       if (context.state !== "running") await context.resume();
       if (buffer || loading) return;
       loading = true;
@@ -19,6 +24,8 @@ export function setupChainAudio() {
       loading = false;
     }
   }
+  // Wheel input alone cannot unlock audio in every browser.
+  window.addEventListener("wheel", unlock, { once: true, passive: true });
   for (const type of ["pointerdown", "pointerup", "keydown"])
     window.addEventListener(type, unlock, { capture: true });
 }

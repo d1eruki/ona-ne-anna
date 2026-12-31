@@ -1,34 +1,39 @@
 {
   "home": {
+    "preloader": {
+      "connecting": "connecting to heaven..."
+    },
     "header": {
       "logo": "ona",
-      "book": "Записаться",
+      "book": "Хочу к тебе",
       "logoLabel": "ONA NE ANNA"
     },
     "hero": {
       "title": "Фотограф",
       "name": "Анна Михайлова",
       "bodyAlt": "Анна Михайлова в кожаной куртке с телефоном",
-      "scrollHint": "ВНИЗ",
+      "scrollHint": "come closer ↓",
       "label": "Фотограф Анна Михайлова",
       "handAlt": ""
     },
     "portfolio": {
-      "title": "Портфолио",
-      "studio": "Студия",
-      "pregnancy": "Беременность",
-      "outside": "На локации",
+      "title": "она искусство",
+      "studio": "studio",
+      "pregnancy": "motherhood",
+      "outside": "on location",
       "instruction": "Галерея, листайте стрелками или перетаскивайте",
       "genre": "Жанр съёмки"
     },
     "about": {
-      "title": "Обо мне",
-      "intro": "Я Анна Михайлова. С 2014 года снимаю женские портреты в студии и на выезде.",
-      "experience": "Работала штатным фотографом в Buon Giorno и Daily Studio, была куратором курса Саши Бунаевой «Фотограф в стиле Vogue». В 2023 году провела выставку «Предвкушение красоты».",
-      "portraitAlt": "Автопортрет Анны Михайловой"
+      "title": "Кто она?",
+      "track": "kai angel — andy warhol",
+      "intro": "Я Анна Михайлова. Снимаю с 2014 года.",
+      "experience": "Была staff photographer в Buon Giorno и Daily Studio, курировала курс Саши Бунаевой «Фотограф в стиле Vogue». Провела exhibition «Предвкушение красоты».",
+      "portraitAlt": "Автопортрет Анны Михайловой",
+      "moment": "Снимаю в студии и на выезде. Мой favorite moment — когда ты смотришь на фотографии и спрашиваешь «Это точно я?» yes, baby. it’s you."
     },
     "prices": {
-      "title": "Цены",
+      "title": "Цена красоты",
       "shortDuration": "30 минут",
       "shortRetouch": "5 фото в ретуши",
       "shortCost": "7 000 ₽",
@@ -38,23 +43,16 @@
       "extendedDuration": "2 часа",
       "extendedRetouch": "20 фото в ретуши",
       "extendedCost": "15 000 ₽",
-      "included": "Перед съёмкой мы вместе выберем место, образ и аксессуары. Организацию я возьму на себя. Подготовка и все исходники в лёгкой обработке входят в стоимость.",
-      "extra": "Оплачивается отдельно",
-      "studio": "Аренда студии",
-      "studioCost": "1 500–3 000 ₽/час",
-      "makeup": "Макияж и укладка",
-      "makeupCost": "от 6 000 ₽",
-      "style": "Стилист или прокат одежды",
-      "styleCost": "от 2 000 ₽",
-      "book": "Обсудить съёмку",
+      "included": "Какой ты хочешь себя увидеть сегодня? An angel? A sinner? Может, всё сразу?\n\nМесто, образ и аксессуары подберём вместе. Всю организацию я возьму на себя. Подготовка и все исходники в лёгкой обработке уже included in the price.",
+      "book": "Давай снимем это",
       "options": "Варианты съёмки"
     },
     "contacts": {
-      "brand": "Ona Ne Anna",
+      "brand": "Она не Анна",
+      "caption": "made in heaven. shot on earth.",
       "title": "Контакты",
-      "telegram": "Telegram",
-      "vk": "ВКонтакте",
-      "top": "Наверх"
+      "telegram": "make me iconic",
+      "credit": "Сделано этими руками"
     },
     "gallery": {
       "close": "Закрыть",

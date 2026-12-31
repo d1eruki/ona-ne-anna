@@ -1,11 +1,12 @@
-import { setupChainAudio } from "./chain-audio.js";
+import { audioContext, setupChainAudio } from "./chain-audio.js";
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { InertiaPlugin } from "gsap/InertiaPlugin";
 
 import { imageAlt } from "./i18n.js";
 import { assets } from "./content/media.json";
+import trackBeats from "./track-beats.json";
 
 const filesByPath = import.meta.glob(
   [
@@ -23,6 +24,71 @@ const photos = Object.fromEntries(
     return [key, image];
   }),
 );
+const nextFrame = () =>
+  new Promise((resolve) => requestAnimationFrame(resolve));
+
+async function revealPage(reduced, titles, scenes) {
+  const root = document.documentElement;
+  const loader = document.getElementById("preloader");
+  const fill = loader.querySelector(".logo-fill");
+  function progress(fraction) {
+    return gsap.to(fill, {
+      "--unfilled": 100 * (1 - fraction) + "%",
+      duration: reduced.matches ? 0 : 0.24,
+      overwrite: true,
+    });
+  }
+
+  progress(1 / 3);
+  if (document.readyState !== "complete")
+    await new Promise((resolve) =>
+      window.addEventListener("load", resolve, { once: true }),
+    );
+  await document.fonts.ready;
+  await nextFrame();
+  if (!root.hasAttribute("data-loading")) return;
+
+  // Only wait for the section the visitor actually sees after anchor restoration.
+  const section =
+    document.querySelector("main section[id]:target, footer:target") ??
+    document.querySelector(".poster");
+  const images = [...section.querySelectorAll("img")].filter((image) => {
+    const rect = image.getBoundingClientRect();
+    return (
+      !image.hidden && rect.width && rect.right > 0 && rect.left < innerWidth
+    );
+  });
+  await Promise.allSettled(
+    images.map((image) => {
+      image.loading = "eager";
+      return image.decode();
+    }),
+  );
+  progress(2 / 3);
+  const [silver] = await Promise.all([titles, scenes.get(section)]);
+  const title = section.querySelector(".metallic-title");
+  await nextFrame();
+  if (!root.hasAttribute("data-loading")) return;
+  await progress(1);
+  // Let the initial resize observer release stale frames before painting
+  // the heading, which can still be outside the zoomed viewport.
+  if (title) silver?.paintTitle(title);
+  if (!reduced.matches && root.hasAttribute("data-loading")) {
+    const logo = loader.querySelector("canvas");
+    const fadePage = scrollY > 0 || !section.matches(".poster");
+    const finish = gsap.timeline();
+    if (silver?.paintLogo(logo, loader.querySelector("#ona-mark"))) {
+      finish.to(logo, { opacity: 1, duration: 0.32, ease: "sine.inOut" });
+      const hint = document.querySelector(".scroll-hint canvas");
+      hint.getContext("2d").drawImage(logo, 0, 0);
+    }
+    if (fadePage)
+      finish.to(loader, { opacity: 0, duration: 0.32, ease: "power2.in" });
+    await finish;
+  }
+  root.removeAttribute("data-loading");
+}
+
 export function setupAnimations(t) {
   const $ = (selector) => document.querySelector(selector);
   const strip = $(".strip");
@@ -63,50 +129,42 @@ export function setupAnimations(t) {
   }
 
   const portrait = document.createElement("div");
-  portrait.className = "hero-portrait";
+  portrait.className =
+    "hero-portrait absolute inset-0 [&>picture]:absolute [&>picture]:inset-0 [&.is-blinking]:after:animate-blink";
   const bodyFile = "image.home.hero.handless-body";
   const portraitSizes =
     "(max-height: 32rem) and (orientation: landscape) 96svh, (width < 48rem) min(140vw, 95svh), min(103svh, 102vw)";
-  portrait.append(
-    picture(
-      "image.home.hero.left-hand",
-      "(prefers-reduced-motion: no-preference) 4096px, " + portraitSizes,
-    ),
-    picture(bodyFile, portraitSizes),
-  );
+  const zoomSizes =
+    "(prefers-reduced-motion: no-preference) 4096px, " + portraitSizes;
+  // The phone can move across the small lash cover.
+  const hand = picture("image.home.hero.left-hand", zoomSizes);
+  hand.className =
+    "z-1 origin-[63%_45%] animate-phone [translate:-0.22%_0.48%]";
+  portrait.append(hand, picture(bodyFile, zoomSizes));
   $(".cover").append(portrait);
   $(".portrait").append(
     picture("image.home.about.portrait", "(max-width:768px) 80vw, 36vw", true),
   );
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  import("./metallic-title.js")
+  const scenes = new Map();
+  const titles = import("./metallic-title.js")
     .then(({ mountTitles }) =>
       mountTitles(document.querySelectorAll(".metallic-title"), reduced),
     )
     .catch((error) => console.warn("3D titles unavailable", error));
 
-  function setupIntro(smoother) {
+  function setupIntro(seek) {
     const poster = $(".poster");
     const camera = $(".hero-camera");
     const cover = portrait.parentElement;
-    const hand = portrait.querySelector("picture");
-    const captions = poster.querySelectorAll("h1, .corner-label");
+    const logo = $('[data-content-group="logo"]');
     const controller = new AbortController();
-    const chains = { left: 0, right: 0 };
-    import("./hero-chains.js")
-      .then(({ mountHeroChains }) =>
-        mountHeroChains(poster, chains, controller.signal),
-      )
-      .catch((error) => console.warn("Hero chains unavailable", error));
-    let panX, panY, zoom, lensToFade, lensToBottom;
-    let blinkTimer;
+    let framing, lens, zoom, fadeY, halfHeight;
+    const canBlink = assets[bodyFile] === "assets/images/decor/hero-body.png";
+    let blinkTimer, transition, flash;
 
     function scheduleBlink() {
-      if (
-        assets[bodyFile] !== "assets/images/decor/hero-body.png" ||
-        blinkTimer
-      )
-        return;
+      if (!canBlink || blinkTimer) return;
       blinkTimer = setTimeout(
         () => {
           blinkTimer = undefined;
@@ -124,13 +182,53 @@ export function setupAnimations(t) {
       portrait.classList.remove("is-blinking");
     }
 
-    function finishBlink(event) {
-      if (event.animationName === "blink")
-        portrait.classList.remove("is-blinking");
+    function flashOnBlink(event) {
+      if (event.animationName !== "blink" || !transition?.paused()) return;
+      // Peak as the eyelids close, then fade through the start of the zoom.
+      flash = gsap
+        .timeline()
+        .fromTo(
+          hand,
+          { "--flash": 0, "--rays": 0 },
+          { "--flash": 1, "--rays": 1, duration: 0.045, ease: "power2.in" },
+          0.075,
+        )
+        .to(
+          hand,
+          {
+            "--flash": 0,
+            duration: 0.48,
+            ease: "power2.out",
+            clearProps: "--flash",
+          },
+          0.17,
+        )
+        .to(
+          hand,
+          {
+            "--rays": 0,
+            duration: 0.62,
+            ease: "power1.out",
+            clearProps: "--rays",
+          },
+          "<",
+        );
     }
-    portrait.addEventListener("animationend", finishBlink);
+    portrait.addEventListener("animationstart", flashOnBlink, {
+      signal: controller.signal,
+    });
 
-    function measureLens() {
+    function finishBlink(event) {
+      if (event.animationName !== "blink") return;
+      portrait.classList.remove("is-blinking");
+      if (transition?.paused()) transition.play();
+    }
+    for (const type of ["animationend", "animationcancel"])
+      portrait.addEventListener(type, finishBlink, {
+        signal: controller.signal,
+      });
+
+    function measureLens(refresh) {
       camera.style.transform = "";
       const bounds = camera.getBoundingClientRect();
       const rect = hand.getBoundingClientRect();
@@ -144,38 +242,51 @@ export function setupAnimations(t) {
       });
       const x = rect.left - bounds.left + rect.width / 2 + offset.x;
       const y = rect.top - bounds.top + rect.height / 2 + offset.y;
-      panX = bounds.width / 2 - x;
-      panY = bounds.height / 2 - y;
-      // The portrait mask starts fading at 80% of the cover height.
-      lensToFade = size.top - bounds.top + size.height * 0.8 - y;
-      lensToBottom = bounds.height - y;
-      const diameter = (size.width * 48) / 4096;
-      zoom = (Math.hypot(bounds.width, bounds.height) * 1.2) / diameter;
-      camera.style.transformOrigin = x + "px " + y + "px";
+      lens = { x: bounds.width / 2 - x, y: bounds.height / 2 - y };
+      // Keep the close-up framing independent of the phone's current pose.
+      if (refresh || !framing) {
+        // The fixed logo shares the camera pivot until the hero is fully visible.
+        logo.style.transformOrigin = `${bounds.width / 2 - logo.offsetLeft}px ${bounds.height / 2}px`;
+        framing = lens;
+        const diameter = (size.width * 48) / 4096;
+        zoom = (Math.hypot(bounds.width, bounds.height) * 1.2) / diameter;
+      }
+      halfHeight = bounds.height / 2;
+      fadeY = size.top - bounds.top + size.height * 0.8 - halfHeight;
     }
 
-    function draw({ progress }) {
-      // ScrollSmoother can settle a fraction of a pixel before the end.
+    // Leave room for both the face and phone on narrow screens.
+    const closeProgress = () => (innerWidth < innerHeight ? 0.68 : 0.65);
+
+    function draw({ progress }, refresh = false) {
+      // Allow for fractional scroll positions as the camera settles.
+      const approaching = progress < closeProgress() - 0.002;
+      const freeze = approaching && !poster.classList.contains("is-zooming");
+      poster.classList.toggle("is-zooming", approaching);
+      // Sample the lens only after the moving phone and portrait have stopped.
+      if (freeze || refresh) measureLens(refresh);
       if (progress >= 0.999) {
-        poster.classList.remove("is-zooming");
-        portrait.style.removeProperty("display");
-        camera.style.transform = "";
         scheduleBlink();
+        portrait.style.removeProperty("display");
+        camera.style.transform = logo.style.transform = "";
         return;
       }
-      if (!poster.classList.contains("is-zooming")) {
-        stopBlinking();
-        poster.classList.add("is-zooming");
-        measureLens();
-      }
+      if (blinkTimer) stopBlinking();
       // Interpolate the zoom logarithmically and ease into the final composition.
       const t = 1 - progress * progress * (3 - 2 * progress);
       const scale = zoom ** t;
-      const shiftY = panY * t;
+      // Blend toward the measured lens over the first part of the zoom.
+      // Scaling around the viewport center keeps the pivot continuous.
+      const align = gsap.utils.clamp(0, 1, (closeProgress() - progress) / 0.2);
+      const blend = align * align * (3 - 2 * align);
+      const travel = scale - 1 + t;
+      const shiftX = gsap.utils.interpolate(framing.x, lens.x, blend) * travel;
+      const shiftY = gsap.utils.interpolate(framing.y, lens.y, blend) * travel;
       // Paint both images directly in the cover while the fade is offscreen.
       portrait.style.display =
-        lensToFade * scale + shiftY > lensToBottom ? "contents" : "";
-      camera.style.transform = `translate(${panX * t}px, ${shiftY}px) scale(${scale})`;
+        fadeY * scale + shiftY > halfHeight ? "contents" : "";
+      camera.style.transform =
+        logo.style.transform = `translate(${shiftX}px, ${shiftY}px) scale(${scale})`;
     }
 
     const timeline = gsap.timeline({
@@ -187,12 +298,17 @@ export function setupAnimations(t) {
         scrub: true,
         onUpdate: draw,
         onRefresh(self) {
-          measureLens();
-          draw(self);
+          draw(self, true);
         },
       },
     });
     timeline
+      .fromTo(
+        camera,
+        { "--zoom-depth": 1 },
+        { "--zoom-depth": 0, duration: 0.4, ease: "none" },
+        0.6,
+      )
       .fromTo(
         ".scroll-hint",
         { opacity: 1 },
@@ -204,53 +320,228 @@ export function setupAnimations(t) {
         { "--grain-opacity": 0 },
         { "--grain-opacity": 0.035, duration: 0.25, ease: "sine.inOut" },
         0,
-      )
-      .fromTo(
-        captions,
-        { autoAlpha: 0 },
-        { autoAlpha: 1, duration: 0.25, ease: "sine.inOut" },
-        0.75,
       );
-    const stop = setupPin(poster, smoother, chains, controller, {
-      intro: timeline.scrollTrigger,
-    });
-    return () => {
-      stop.dispose();
-      stopBlinking();
-      portrait.removeEventListener("animationend", finishBlink);
-      poster.classList.remove("is-zooming");
-      portrait.style.removeProperty("display");
-      camera.style.removeProperty("transform");
-      camera.style.removeProperty("transform-origin");
+    const intro = timeline.scrollTrigger;
+    const end = () => Math.round(intro.end);
+    const close = () => Math.round(end() * closeProgress());
+    function step(target, done) {
+      const y = scrollY;
+      const blinkFirst = canBlink && y === close() && target === end();
+      if (blinkFirst) portrait.classList.add("is-blinking");
+      const position = { top: y };
+      transition = gsap.to(position, {
+        paused:
+          blinkFirst &&
+          getComputedStyle(portrait, "::after").animationName === "blink",
+        top: target,
+        duration: 0.95,
+        ease: "power2.inOut",
+        onUpdate() {
+          const top = Math.round(position.top);
+          if (top === scrollY) return;
+          seek(top);
+        },
+        onComplete() {
+          transition = null;
+          done();
+        },
+      });
+    }
+
+    function cancel() {
+      transition?.kill();
+      transition = null;
+      flash?.kill();
+      hand.style.removeProperty("--flash");
+      hand.style.removeProperty("--rays");
+    }
+    return {
+      end,
+      close,
+      step,
+      cancel,
+      dispose() {
+        controller.abort();
+        cancel();
+        stopBlinking();
+        poster.classList.remove("is-zooming");
+        portrait.style.removeProperty("display");
+        camera.style.removeProperty("transform");
+        logo.style.removeProperty("transform");
+        logo.style.removeProperty("transform-origin");
+      },
     };
   }
 
   setupChainAudio();
-  gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+  gsap.registerPlugin(ScrollTrigger, InertiaPlugin);
   const prices = $(".price-stage");
   const priceSection = $("#prices");
   const priceMotion = { travel: 0, fall: 0 };
   ScrollTrigger.create({
-    trigger: prices,
-    start: "top bottom+=600",
+    // Prepare the 3D stage before the first phrase, outside the reading steps.
+    trigger: priceSection,
+    start: "top bottom+=100%",
     once: true,
     onEnter: () =>
-      import("./prices.js")
-        .then(({ mountPrices }) => mountPrices(prices, priceMotion))
-        .then(() => ScrollTrigger.refresh())
-        .catch((error) => console.warn("3D prices unavailable", error)),
+      scenes.set(
+        priceSection,
+        import("./prices.js")
+          .then(({ mountPrices }) => mountPrices(prices, priceMotion))
+          .then(() => ScrollTrigger.refresh())
+          .catch((error) => console.warn("3D prices unavailable", error)),
+      ),
   });
   const media = gsap.matchMedia();
   const desktopMotion =
     "(min-width: 64rem) and (prefers-reduced-motion: no-preference)";
   const about = $("#about");
+  const track = about.querySelector("audio");
+  const card = about.querySelector("figure");
+  const photo = card.querySelector(".portrait img");
+  const portraitZoom = card.querySelector(".portrait-zoom");
+  const trackVolume = 0.3;
+  track.volume = trackVolume;
+
+  function syncPortrait() {
+    portraitZoom.style.setProperty(
+      "--portrait-image",
+      `url("${photo.currentSrc}")`,
+    );
+  }
+  photo.addEventListener("load", syncPortrait);
+  if (photo.complete && photo.naturalWidth) syncPortrait();
+
+  function distort(amount) {
+    if (!amount || !photo.naturalWidth) {
+      if (!portraitZoom.hidden) portraitZoom.hidden = true;
+      return;
+    }
+    // Keep all three channels inside the crop as they separate from the center.
+    const spread = 0.018 * amount;
+    portraitZoom.style.scale = String(1 + 0.055 * amount);
+    portraitZoom.firstElementChild.style.scale = String(1 + spread);
+    portraitZoom.lastElementChild.style.scale = String(1 - spread);
+    portraitZoom.style.filter = `blur(${1.2 * amount}px)`;
+    if (portraitZoom.hidden) portraitZoom.hidden = false;
+  }
+  track.addEventListener("pause", () => distort(0));
+
+  let analyser, bassBins;
+  let bass = 0;
+  let pulse = 0;
+  let manualTrack = false;
+  card.querySelector("button").addEventListener("click", () => {
+    manualTrack = true;
+  });
+
+  // The clip's bass hits are measured in milliseconds from the start of the file.
+  function beat(_, elapsed) {
+    if (track.paused || reduced.matches || document.hidden) {
+      distort(0);
+      bass = 0;
+      pulse *= Math.exp(-elapsed / 65);
+      if (pulse < 0.0002) {
+        card.style.removeProperty("scale");
+        gsap.ticker.remove(beat);
+        return;
+      }
+    } else {
+      const time = track.currentTime * 1000;
+      // Follow quieter bass between hits without changing the mapped peaks.
+      if (analyser) {
+        analyser.getFloatFrequencyData(bassBins);
+        let peak = -Infinity;
+        for (let i = 1; i < bassBins.length; i++)
+          peak = Math.max(peak, bassBins[i]);
+        const level = gsap.utils.clamp(
+          0,
+          1,
+          (peak - 20 * Math.log10(track.volume || 1) + 50) / 32,
+        );
+        const response = level > bass ? 45 : 140;
+        bass += (level - bass) * (1 - Math.exp(-elapsed / response));
+      }
+      const index = trackBeats.findLastIndex((item) => item.ms <= time);
+      const hit = trackBeats[index];
+      pulse = 0.015 * bass;
+      if (hit) {
+        const age = time - hit.ms;
+        const attack = Math.min(1, age / 25);
+        const release = Math.max(0, 1 - Math.max(0, age - 55) / 100);
+        distort(hit.strength ** 2 * attack * release);
+        const next = trackBeats[index + 1];
+        const duration = next ? Math.min(440, next.ms - hit.ms) : 440;
+        const envelope =
+          age < 30
+            ? age / 30
+            : Math.max(0, (duration - age) / (duration - 30)) ** 2;
+        pulse += (0.06 * hit.strength - pulse) * envelope;
+      } else distort(0);
+    }
+    card.style.scale = String(1 + pulse);
+  }
+
+  track.addEventListener("playing", async () => {
+    if (!reduced.matches) gsap.ticker.add(beat);
+    const context = audioContext();
+    if (!context) return;
+    if (context.state !== "running") {
+      try {
+        await context.resume();
+      } catch (error) {
+        console.warn("Audio analysis unavailable", error);
+        return;
+      }
+    }
+    if (!analyser && !track.paused && context.state === "running") {
+      analyser = context.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.25;
+      bassBins = new Float32Array(
+        Math.ceil((150 * analyser.fftSize) / context.sampleRate),
+      );
+      const output = context.createGain();
+      // Some mobile browsers ignore HTMLMediaElement.volume.
+      output.gain.value = track.volume === 1 ? trackVolume : 1;
+      context
+        .createMediaElementSource(track)
+        .connect(analyser)
+        .connect(output)
+        .connect(context.destination);
+    }
+  });
+
+  function startTrack() {
+    // The card handles its own click before it bubbles to the section.
+    if (manualTrack || document.hidden || !track.paused) return;
+    track.play().catch((error) => {
+      if (error.name === "NotAllowedError" && !manualTrack) {
+        about.addEventListener("click", startTrack, { once: true });
+      } else if (error.name !== "AbortError") {
+        console.warn("Track playback unavailable", error);
+      }
+    });
+  }
+
+  function stopTrack() {
+    about.removeEventListener("click", startTrack);
+    manualTrack = false;
+    track.pause();
+    if (track.currentTime) track.currentTime = 0;
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) track.pause();
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && !track.paused) stopTrack();
+  }).observe(about);
+
   const phrases = gsap.utils.toArray("#about [data-highlight]");
   async function setupPortraitTilt(signal) {
     const { default: VanillaTilt } = await import("vanilla-tilt");
     if (signal.aborted) return;
-    // The outer figure keeps its original rotation while the photo tilts.
-    const photo = about.querySelector(".portrait");
-    VanillaTilt.init(photo, {
+    VanillaTilt.init(card, {
       max: 10,
       speed: 800,
       perspective: 800,
@@ -264,14 +555,34 @@ export function setupAnimations(t) {
     signal.addEventListener(
       "abort",
       () => {
-        photo.vanillaTilt.destroy();
-        photo.querySelector(".js-tilt-glare")?.remove();
+        card.vanillaTilt.destroy();
+        card.querySelector(".js-tilt-glare")?.remove();
       },
       { once: true },
     );
   }
-  function setupAbout(smoother) {
-    const controller = new AbortController();
+  function setupAbout(signal) {
+    const caption = card.querySelector(".track-caption");
+    function placeCaption() {
+      // A tall pinned section can put the controls above the viewport.
+      const top = (innerHeight - about.offsetHeight) / 2 + card.offsetTop;
+      const tilt = (card.offsetWidth * Math.sin(Math.PI / 30)) / 2;
+      const inset = caption.offsetHeight + tilt - top;
+      const overlay = inset > 0;
+      caption.toggleAttribute("data-overlay", overlay);
+      caption.style.top = overlay ? Math.max(0, tilt + 8 - top) + "px" : "";
+    }
+    ScrollTrigger.addEventListener("refresh", placeCaption);
+    signal.addEventListener(
+      "abort",
+      () => {
+        ScrollTrigger.removeEventListener("refresh", placeCaption);
+        caption.removeAttribute("data-overlay");
+        caption.style.removeProperty("top");
+      },
+      { once: true },
+    );
+    placeCaption();
     const motion = { travel: 0 };
     ScrollTrigger.create({
       trigger: about,
@@ -279,276 +590,520 @@ export function setupAnimations(t) {
       once: true,
       onEnter: () => {
         if (matchMedia(desktopMotion).matches)
-          setupPortraitTilt(controller.signal).catch((error) =>
+          setupPortraitTilt(signal).catch((error) =>
             console.warn("Portrait tilt unavailable", error),
           );
-        import("./about-chain.js")
-          .then(({ mountAboutChain }) =>
-            mountAboutChain(about, motion, controller.signal),
-          )
-          .catch((error) => console.warn("About chain unavailable", error));
+        scenes.set(
+          about,
+          import("./about-chain.js")
+            .then(({ mountAboutChain }) =>
+              mountAboutChain(about, motion, signal),
+            )
+            .catch((error) => console.warn("About chain unavailable", error)),
+        );
       },
     });
     const highlights = gsap.fromTo(
       phrases,
-      { color: "color-mix(in srgb, var(--highlight-color) 0%, currentColor)" },
+      { "--highlight": "0%" },
       {
-        color: "color-mix(in srgb, var(--highlight-color) 100%, currentColor)",
-        duration: 1,
-        stagger: 0.6,
-        ease: "none",
+        "--highlight": "100%",
+        duration: 0.24,
+        stagger: { amount: 0.56 },
+        ease: "sine.inOut",
         paused: true,
       },
     );
-    return setupPin(about, smoother, motion, controller, { highlights });
+    return setupPin(about, motion, highlights);
   }
-  function setupPin(
-    section,
-    smoother,
-    motion,
-    controller,
-    { highlights, intro } = {},
-  ) {
-    // Leave a margin for fractional scroll positions on either side of the stop.
+
+  function setupPin(section, motion, highlights) {
     const margin = highlights ? 4 : 16;
-    let animation, blocker;
-    let reading = false;
-    let heldAt = 0;
-    let departed = 0;
-    let releaseAt;
-    let navigating = false;
-    let lastScroll = 0;
-    // The poster already has a pin for the zoom. Reuse its final scroll position.
     const pin = ScrollTrigger.create({
-      ...(intro
-        ? {
-            start: () => intro.end - 1,
-            end: () => intro.end + 1,
-          }
-        : {
-            trigger: section,
-            start: "center center",
-            end: () =>
-              "+=" + ((highlights ? innerHeight * 0.75 : 0) + 2 * margin),
-            pin: true,
-          }),
-      onUpdate: update,
-      onRefresh: update,
+      trigger: section,
+      start: "center center",
+      end: () => "+=" + ((highlights ? innerHeight * 0.75 : 0) + 2 * margin),
+      pin: true,
     });
-    function arrival(direction, trigger = pin) {
-      if (intro) return Math.round(intro.end);
-      if (!highlights) return Math.round(trigger.start + margin);
+    function position(direction) {
+      if (!highlights) return Math.round(pin.start + margin);
       return direction > 0
-        ? Math.ceil(trigger.start + margin)
-        : Math.floor(trigger.end - margin);
+        ? Math.ceil(pin.start + margin)
+        : Math.floor(pin.end - margin);
     }
-    function seek(top) {
-      if (smoother) smoother.scrollTop(top);
-      else window.scrollTo({ top, behavior: "instant" });
-    }
-    function update(trigger) {
-      if (ScrollTrigger.isRefreshing || animation || navigating || dialog.open)
-        return;
-      if (trigger.direction === departed) return;
-      const y = trigger.scroll();
-      if (intro && (!intro.end || y < 1)) return;
-      const start = arrival(1, trigger);
-      const end = arrival(-1, trigger);
-      // A single swipe can cross the whole narrow stop between two frames.
-      const crossedStop =
-        !smoother &&
-        !highlights &&
-        (trigger.direction > 0
-          ? y > trigger.end + 1 && y - trigger.end < innerHeight / 2
-          : y < trigger.start - 1 && trigger.start - y < innerHeight / 2);
-      if (
-        !reading &&
-        (intro
-          ? Math.abs(y - start) < innerHeight / 2 &&
-            (trigger.direction > 0 ? y >= start - 0.5 : y <= start + 0.5)
-          : crossedStop || (y > trigger.start + 0.5 && y < trigger.end - 0.5))
-      ) {
-        const fromTop = highlights
-          ? y <= start || (y < end && trigger.direction > 0)
-          : trigger.direction > 0;
-        const top = fromTop ? start : end;
-        if (intro) motion.left = motion.right = fromTop ? 0 : 2;
-        else motion.travel = fromTop ? 0 : 2;
-        play(top, 1, trigger);
-      } else if (reading && highlights) {
-        highlights.progress(
-          gsap.utils.clamp(0, 1, (y - start) / (end - start)),
-        );
-      }
-    }
-    function play(top, target, trigger = pin) {
-      // Finish any remaining smoothing before moving the chain.
-      highlights?.progress(top === arrival(1, trigger) ? 0 : 1);
-      departed = 0;
-      heldAt = top;
-      blocker = ScrollTrigger.observe({
-        type: "wheel,touch",
-        preventDefault: true,
-        allowClicks: true,
-      });
-      animation = gsap.timeline({
-        onUpdate: () => motion.update?.(),
-        onComplete() {
-          reading = target === 1;
-          if (!reading) {
-            departed = target - 1;
-            seek(
-              intro
-                ? releaseAt
-                : target === 0
-                  ? Math.floor(pin.start)
-                  : Math.ceil(pin.end),
-            );
-          }
-          blocker.kill();
-          blocker = animation = null;
-          lastScroll = 0;
-        },
-      });
-      if (intro) {
-        // Enter one strand at a time. Clear both together on the next gesture.
-        const first = motion.left === 2 ? "right" : "left";
-        const second = first === "left" ? "right" : "left";
-        if (target === 1) {
-          for (const side of [first, second])
-            animation.to(motion, {
-              [side]: 1,
-              duration: side === "left" ? 0.55 : 0.75,
-              ease: "power1.inOut",
-            });
-        } else {
-          animation.to(motion, {
-            left: target,
-            right: target,
-            duration: 0.8,
-            ease: "power2.inOut",
-          });
-        }
-      } else {
-        if (!highlights && target === 1) {
-          motion.reverse = motion.travel === 2;
-          motion.fall = 0;
-        }
-        animation.to(motion, {
-          travel: target,
-          duration: 1.25,
-          ease: "power2.inOut",
-        });
-        if (!highlights && target === 1)
-          animation.to(motion, { fall: 1, duration: 1, ease: "none" });
-      }
-      seek(top);
-    }
-    // Use the actual scroll position for gestures, before ScrollSmoother catches up.
-    // An overshoot that finishes the text must not also start the departure.
-    function guard() {
-      if (dialog.open || ScrollTrigger.isRefreshing) return;
-      if (animation) {
-        if (scrollY !== heldAt) seek(heldAt);
-        return;
-      }
-      if (!reading) return;
-      const start = arrival(1),
-        end = arrival(-1);
-      const now = performance.now();
-      const nextGesture = now - lastScroll > 150;
-      lastScroll = now;
-      const top = gsap.utils.clamp(start, end, scrollY);
-      const ready = heldAt === top;
-      heldAt = top;
-      if (top !== scrollY) {
-        if (ready && nextGesture) {
-          releaseAt = scrollY;
-          play(top, scrollY < start ? 0 : 2);
-        } else seek(top);
-      }
-    }
-    // A menu link can jump across the whole pin without visiting this section.
-    function navigate(hash) {
-      departed = 0;
-      navigating = hash !== "#" + section.id;
-      if (!navigating) return;
-      animation?.kill();
-      blocker?.kill();
-      animation = blocker = null;
-      reading = false;
-      if (intro) motion.left = motion.right = 0;
-      else motion.travel = 0;
+    function reset(direction) {
+      motion.travel = direction > 0 ? 0 : 2;
+      highlights?.pause().progress(direction > 0 ? 0 : 1, true);
       motion.update?.();
     }
-    function resume() {
-      navigating = false;
+    function animate(entering, direction) {
+      if (entering) {
+        reset(direction);
+        if (!highlights) {
+          motion.reverse = direction < 0;
+          motion.fall = 0;
+        }
+      }
+      const animation = gsap.timeline({ onUpdate: () => motion.update?.() });
+      animation.to(motion, {
+        travel: entering ? 1 : direction > 0 ? 2 : 0,
+        duration: 1.25,
+        ease: "power2.inOut",
+      });
+      if (!highlights && entering)
+        animation.to(motion, { fall: 1, duration: 1, ease: "none" });
+      return animation;
     }
-    const { signal } = controller;
-    document.addEventListener(
-      "click",
-      (event) => {
-        const link = event.target.closest('a[href^="#"]');
+    return { section, pin, position, reset, animate, highlights };
+  }
+
+  function setupNavigation() {
+    const events = new AbortController();
+    const { signal } = events;
+    const intro = setupIntro(seek);
+    const chain = setupAbout(signal);
+    const tariffs = setupPin(priceSection, priceMotion);
+    const pins = [chain, tariffs];
+    const gallery = $("#portfolio");
+    const footer = $("#contacts");
+
+    function parallax(target, property, from, to, start, end) {
+      gsap.fromTo(
+        target,
+        { [property]: from },
+        {
+          [property]: to,
+          ease: "none",
+          scrollTrigger: { trigger: target, start, end, scrub: true },
+        },
+      );
+    }
+    parallax($(".hero-camera"), "--exit-depth", 0, 1, intro.end, () =>
+      sectionTop(gallery),
+    );
+    parallax(gallery, "--depth", 1, -1, "top bottom", "bottom top");
+    parallax(footer, "--depth", 1, 0, "top bottom", "max");
+    // Keep both offsets at zero while the section is pinned.
+    for (const { section, pin } of pins) {
+      parallax(
+        section,
+        "--enter-depth",
+        1,
+        0,
+        () => pin.start - innerHeight,
+        () => pin.start,
+      );
+      parallax(
+        section,
+        "--exit-depth",
+        0,
+        -1,
+        () => pin.end,
+        () => pin.end + innerHeight,
+      );
+    }
+
+    let active,
+      destination,
+      scene,
+      scrollTween,
+      busy = false;
+    let travelDirection = 1,
+      dragging = false;
+
+    function seek(top) {
+      const y = Math.round(top);
+      if (y !== scrollY) window.scrollTo({ top: y, behavior: "instant" });
+    }
+    function sectionTop(element) {
+      return element.getBoundingClientRect().top + scrollY;
+    }
+
+    // Store the destination as a live measurement, not a pre-resize pixel offset.
+    function stops() {
+      const points = [];
+      function add(measure, pin) {
+        const resolve = () =>
+          Math.min(Math.round(measure()), ScrollTrigger.maxScroll(window));
+        const top = resolve();
+        if (!points.length || top > points.at(-1).top + 1)
+          points.push({ top, resolve, pin });
+      }
+      function addSection(element) {
+        add(() => sectionTop(element));
+        add(() => sectionTop(element) + element.offsetHeight - innerHeight);
+      }
+      add(() => 0);
+      add(intro.close);
+      add(intro.end);
+      addSection(gallery);
+      for (const item of pins) {
+        const extra = () => (item.section.offsetHeight - innerHeight) / 2;
+        if (extra() > 16) add(() => item.pin.start - extra());
+        add(() => item.position(1), item);
+        if (item.highlights) add(() => item.position(-1), item);
+        if (extra() > 16) add(() => item.pin.end + extra());
+      }
+      addSection(footer);
+      return points;
+    }
+
+    function align() {
+      if (destination && !busy && !dialog.open && !scrollTween)
+        seek(destination());
+    }
+    ScrollTrigger.addEventListener("refresh", align);
+
+    function finish() {
+      busy = false;
+      align();
+    }
+    function interrupt() {
+      scrollTween?.kill();
+      scrollTween = null;
+      destination = null;
+    }
+    // The departure and the move belong to one gesture. Only the scene's
+    // completion can start the move. Further input never queues another one.
+    function leave(direction, move) {
+      if (!active) return move();
+      busy = true;
+      if (active === chain) stopTrack();
+      scene = active.animate(false, direction);
+      active = null;
+      scene.eventCallback("onComplete", () => {
+        busy = false;
+        move();
+      });
+    }
+    function arrive(point, direction) {
+      scrollTween = null;
+      destination = point.resolve;
+      align();
+      if (!point.pin || active === point.pin) return;
+      scene?.kill();
+      active = point.pin;
+      if (active.highlights)
+        direction = point.top === active.position(1) ? 1 : -1;
+      busy = true;
+      scene = active.animate(true, direction);
+      scene.eventCallback("onComplete", () => {
+        finish();
+        if (active === chain) startTrack();
+      });
+    }
+
+    // A flick can cross ordinary sections but must land at each pinned scene.
+    function bounds() {
+      const prices = tariffs.position(1);
+      if (scrollY >= prices)
+        return { min: prices, max: ScrollTrigger.maxScroll(window) };
+      if (scrollY >= chain.position(-1) - 1)
+        return { min: chain.position(-1), max: prices };
+      return { min: intro.end(), max: chain.position(1) };
+    }
+    function snap() {
+      scrollTween = null;
+      if (busy || dialog.open || dragging) return;
+      const point = stops().reduce((nearest, item) =>
+        Math.abs(item.top - scrollY) < Math.abs(nearest.top - scrollY)
+          ? item
+          : nearest,
+      );
+      glide(point);
+    }
+    function glide(point, direction = travelDirection) {
+      const distance = Math.abs(point.top - scrollY);
+      if (distance < 2) return arrive(point, direction);
+      const position = { top: scrollY };
+      scrollTween = gsap.to(position, {
+        top: point.top,
+        duration: gsap.utils.clamp(
+          0.22,
+          0.65,
+          Math.sqrt(distance / innerHeight) * 0.75,
+        ),
+        ease: "sine.inOut",
+        onUpdate: () => seek(position.top),
+        onComplete: () => arrive(point, direction),
+      });
+    }
+
+    function playScene(direction) {
+      if (busy) return true;
+      if (scrollY < intro.end() || (scrollY === intro.end() && direction < 0)) {
+        const target =
+          direction > 0
+            ? scrollY < intro.close()
+              ? intro.close
+              : intro.end
+            : scrollY > intro.close()
+              ? intro.close
+              : () => 0;
+        if (target() === scrollY) return true;
+        destination = target;
+        busy = true;
+        intro.step(target(), finish);
+        return true;
+      }
+      if (active === chain && scrollY === chain.position(direction)) {
+        busy = true;
+        destination = () => chain.position(-direction);
+        seek(destination());
+        const wave = chain.highlights;
+        wave.eventCallback("onComplete", finish);
+        wave.eventCallback("onReverseComplete", finish);
+        if (direction > 0) wave.play();
+        else wave.reverse();
+        return true;
+      }
+      return false;
+    }
+
+    function nested(event, delta) {
+      if (active !== tariffs || !priceSection.contains(event.target))
+        return false;
+      return delta > 0
+        ? priceSection.scrollTop + priceSection.clientHeight <
+            priceSection.scrollHeight - 1
+        : priceSection.scrollTop > 1;
+    }
+
+    function adjacent(direction) {
+      const points = stops();
+      return direction > 0
+        ? points.find((item) => item.top > scrollY + 1)
+        : points.findLast((item) => item.top < scrollY - 1);
+    }
+
+    function throwWheel(point, direction, speed) {
+      const position = { top: scrollY };
+      const distance = Math.abs(point.top - position.top);
+      const duration = gsap.utils.clamp(0.42, 0.8, distance / speed);
+      const velocity = direction * Math.min(speed, (2 * distance) / duration);
+      scrollTween = gsap.to(position, {
+        inertia: {
+          top: { velocity, end: point.top },
+          duration,
+        },
+        onUpdate: () => seek(position.top),
+        onComplete: () => arrive(point, direction),
+      });
+    }
+
+    // A wheel notch can be much shorter than half a section. Accumulate fine
+    // input until the direction is clear, then coast to one adjacent stop.
+    const threshold = 24;
+    let accumulated = 0,
+      lastDelta = 0,
+      consumed = false;
+    const wheel = ScrollTrigger.observe({
+      type: "wheel",
+      preventDefault: true,
+      ignoreCheck: (event) =>
+        dialog.open ||
+        event.ctrlKey ||
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
+        nested(event, event.deltaY),
+      onStop() {
+        accumulated = lastDelta = 0;
+        consumed = false;
+      },
+      onChangeY(self) {
+        const delta = self.deltaY;
+        const direction = Math.sign(delta);
+        const reversed = delta * lastDelta < 0;
+        const renewed =
+          Math.abs(delta) >= Math.max(threshold, Math.abs(lastDelta));
+        lastDelta = delta;
+        if (dragging) return;
+        if (reversed) {
+          accumulated = 0;
+          consumed = false;
+        }
+        // Discard the trailing impulses. A sustained wheel can continue once
+        // the current move has finished, without storing a pending step.
+        if (consumed && !renewed) return;
+        accumulated += delta;
+        if (Math.abs(accumulated) < threshold) return;
+        const speed = Math.max(
+          Math.abs(self.velocityY),
+          Math.abs(accumulated) * 10,
+        );
+        accumulated = 0;
+        consumed = true;
+        if (busy || (scrollTween && direction === travelDirection)) return;
+        const point = adjacent(direction);
+        if (!point) return;
+        travelDirection = direction;
+        interrupt();
+        if (playScene(direction)) return;
+        leave(direction, () => throwWheel(point, direction, speed));
+      },
+    });
+
+    // Let horizontal galleries, zoom gestures and the price list own their input.
+    let touchOrigin, nativeDrag, touchConsumed, interruptedMotion, dragBounds;
+    const touch = ScrollTrigger.observe({
+      type: "touch",
+      preventDefault: true,
+      lockAxis: true,
+      debounce: false,
+      ignoreCheck(event) {
+        if (dialog.open) return true;
+        if (event.type.endsWith("start") || event.type.endsWith("down")) {
+          touchOrigin = event.touches?.[0] ?? event;
+          nativeDrag = false;
+        }
+        if (event.type.endsWith("move") && touchOrigin) {
+          const finger = event.touches?.[0] ?? event;
+          const delta = touchOrigin.clientY - finger.clientY;
+          if (
+            !dragging &&
+            (event.touches?.length > 1 ||
+              Math.abs(touchOrigin.clientX - finger.clientX) >
+                Math.abs(delta) ||
+              nested(event, delta))
+          )
+            nativeDrag = true;
+          return nativeDrag;
+        }
+        return false;
+      },
+      onPress() {
+        touchConsumed = busy;
+        interruptedMotion = !!scrollTween;
+        if (interruptedMotion) interrupt();
+      },
+      onChangeY(self) {
+        if (busy || touchConsumed) {
+          touchConsumed = true;
+          return;
+        }
+        const delta = -self.deltaY;
+        travelDirection = Math.sign(delta);
+        if (!dragging) {
+          if (active && Math.abs(self.y - self.startY) < threshold) return;
+          if (playScene(travelDirection)) {
+            touchConsumed = true;
+            return;
+          }
+          if (active) {
+            touchConsumed = true;
+            const direction = travelDirection;
+            const point = adjacent(direction);
+            if (point) leave(direction, () => glide(point, direction));
+            return;
+          }
+          dragBounds = bounds();
+          dragging = true;
+          interrupt();
+        }
+        const { min, max } = dragBounds;
+        const top = gsap.utils.clamp(min, max, scrollY + delta);
+        seek(top);
+      },
+      onRelease(self) {
+        touchOrigin = null;
+        if (!dragging) {
+          if (interruptedMotion && !touchConsumed && !scrollTween) snap();
+          return;
+        }
+        dragging = false;
+        if (dialog.open) return;
+        const { min, max } = dragBounds;
+        const velocity = gsap.utils.clamp(
+          -innerHeight * 5,
+          innerHeight * 5,
+          -self.velocityY,
+        );
         if (
-          link &&
-          !event.defaultPrevented &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey
+          Math.abs(velocity) < 60 ||
+          (scrollY <= min && velocity < 0) ||
+          (scrollY >= max && velocity > 0)
         )
-          navigate(link.hash);
+          return snap();
+        const position = { top: scrollY };
+        scrollTween = gsap.to(position, {
+          inertia: {
+            top: { velocity, min, max },
+            resistance: innerHeight * 5,
+            duration: { min: 0.18, max: 0.85, overshoot: 0 },
+          },
+          onUpdate: () => seek(position.top),
+          onComplete: snap,
+        });
+      },
+    });
+
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          dialog.open ||
+          event.defaultPrevented ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.target.closest(
+            "button, input, textarea, select, [contenteditable]",
+          )
+        )
+          return;
+        const direction =
+          event.key === " "
+            ? event.shiftKey
+              ? -1
+              : 1
+            : ["PageDown", "ArrowDown"].includes(event.key)
+              ? 1
+              : ["PageUp", "ArrowUp"].includes(event.key)
+                ? -1
+                : 0;
+        if (!direction || nested(event, direction)) return;
+        event.preventDefault();
+        if (busy || event.repeat) return;
+        interrupt();
+        if (playScene(direction)) return;
+        const point = adjacent(direction);
+        if (point) leave(direction, () => glide(point, direction));
       },
       { signal },
     );
-    window.addEventListener("hashchange", () => navigate(location.hash), {
-      signal,
-    });
-    ScrollTrigger.addEventListener("scrollEnd", resume);
-    window.addEventListener("scroll", guard, { signal });
-    return {
-      arrival,
-      dispose() {
-        controller.abort();
-        ScrollTrigger.removeEventListener("scrollEnd", resume);
-        blocker?.kill();
-        animation?.kill();
-      },
-    };
-  }
-  function setupPrices(smoother) {
-    priceMotion.travel = priceMotion.fall = 0;
-    priceMotion.update?.();
-    return setupPin(priceSection, smoother, priceMotion, new AbortController());
-  }
-  media.add(desktopMotion, () => {
-    const smoother = ScrollSmoother.create({
-      wrapper: "#smooth-wrapper",
-      content: "#smooth-content",
-      smooth: 1.1,
-    });
-    const resetIntro = setupIntro(smoother);
-    const chain = setupAbout(smoother);
-    const tariffs = setupPrices(smoother);
-    // The pin spacer spans both the section and the scroll used to read it.
-    const sections = [
-      ...document.querySelector("main").children,
-      $("#contacts"),
-    ];
-    const stops = new Map([
-      [about, chain],
-      [priceSection, tariffs],
-    ]);
-    const anchorTarget = (target) => stops.get(target)?.arrival(1) ?? target;
-    if (dialog.open) smoother.paused(true);
-    // Native fragment navigation can scroll the fixed wrapper independently.
-    const events = new AbortController();
-    const { signal } = events;
+
+    function cancel() {
+      interrupt();
+      scene?.kill();
+      scene = null;
+      intro.cancel();
+      if (active === chain || manualTrack) stopTrack();
+      chain.highlights.pause();
+      busy = dragging = false;
+      active = null;
+    }
+    function goTo(target, smooth) {
+      cancel();
+      const pin = pins.find((item) => item.section === target);
+      const direction = target.getBoundingClientRect().top < 0 ? -1 : 1;
+      const resolve = () =>
+        pin
+          ? pin.position(direction)
+          : target.id === "top"
+            ? 0
+            : Math.min(
+                ScrollTrigger.maxScroll(window),
+                Math.round(sectionTop(target)),
+              );
+      const top = resolve();
+      for (const item of pins) item.reset(top > item.pin.end ? -1 : 1);
+      const point = { top, resolve, pin };
+      if (smooth) glide(point, direction);
+      else arrive(point, direction);
+    }
+    dialog.addEventListener("beforetoggle", interrupt, { signal });
     function followHash() {
       const target = document.getElementById(location.hash.slice(1));
-      if (!target) return;
-      smoother.wrapper().scrollTop = 0;
-      smoother.scrollTo(anchorTarget(target), false, "top top");
+      if (target) goTo(target, false);
     }
     if (document.readyState !== "complete")
       window.addEventListener("load", followHash, { once: true, signal });
@@ -570,115 +1125,25 @@ export function setupAnimations(t) {
         const target = document.getElementById(link.hash.slice(1));
         if (!target) return;
         event.preventDefault();
+        if (busy) return;
         if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-        smoother.scrollTo(anchorTarget(target), true, "top top");
+        const direction = sectionTop(target) < scrollY ? -1 : 1;
+        leave(direction, () => goTo(target, true));
       },
       { signal },
     );
-    // Keep recent travel while the gesture is active. Velocity at rest is zero.
-    let lastY = scrollY;
-    let lastTime = 0;
-    let travel = 0;
-    let lastReturn = null;
-    let returnedAt = 0;
-    const settleMs = 150;
-    ScrollTrigger.create({
-      scroller: window,
-      // Measure the full scroll range after all section pins have refreshed.
-      refreshPriority: -2,
-      start: 0,
-      end: "max",
-      onUpdate(trigger) {
-        const now = performance.now();
-        const y = trigger.scroll();
-        const delta = y - lastY;
-        const elapsed = now - lastTime;
-        if (elapsed > settleMs || delta * travel < 0) travel = 0;
-        travel =
-          trigger.getTween(true) || ScrollTrigger.isRefreshing
-            ? 0
-            : delta + travel * Math.exp(-elapsed / 90);
-        lastTime = now;
-        lastY = y;
-      },
-      snap: {
-        delay: settleMs / 1000,
-        duration: { min: 0.35, max: 0.9 },
-        ease: "power2.out",
-        // Momentum selects the edge below. Don't project the motion a second time.
-        inertia: false,
-        onInterrupt() {
-          lastReturn = null;
-          travel = 0;
-        },
-        onComplete() {
-          if (lastReturn) returnedAt = performance.now();
-          travel = 0;
-        },
-        snapTo(_, trigger) {
-          const max = trigger.end;
-          const { progress, direction } = trigger;
-          if (dialog.open || max <= 0) return progress;
-          const y = progress * max;
-          // A tall section has two edges with free scrolling between them.
-          let before = 0;
-          let after = max;
-          for (const section of sections) {
-            const top = Math.min(section.offsetTop, max);
-            if (y < top) {
-              after = top;
-              break;
-            }
-            before = top + Math.max(0, section.offsetHeight - innerHeight);
-            if (y <= before) return progress;
-          }
-          const origin = direction > 0 ? before : after;
-          const target = direction > 0 ? after : before;
-          // A second short gesture after snapping back must let the user leave.
-          const repeated =
-            lastReturn?.origin === origin &&
-            lastReturn.direction === direction &&
-            performance.now() - returnedAt < 1500;
-          const flick = travel * direction >= innerHeight * 0.2;
-          const halfway = Math.abs(y - origin) >= (after - before) / 2;
-          const advance = halfway || flick || repeated;
-          lastReturn = advance ? null : { origin, direction };
-          const destination = advance ? target : origin;
-          if (advance) {
-            for (const [section, stop] of stops) {
-              const spacer = section.parentElement;
-              const entry =
-                spacer.offsetTop +
-                (direction > 0
-                  ? 0
-                  : Math.max(0, spacer.offsetHeight - innerHeight));
-              if (destination === entry) return stop.arrival(direction) / max;
-            }
-          }
-          return destination / max;
-        },
-      },
-    });
+
     return () => {
+      wheel.kill();
+      touch.kill();
       events.abort();
-      tariffs.dispose();
-      chain.dispose();
-      resetIntro();
+      ScrollTrigger.removeEventListener("refresh", align);
+      cancel();
+      intro.dispose();
     };
-  });
-  media.add(
-    "(width < 64rem) and (prefers-reduced-motion: no-preference)",
-    () => {
-      const resetIntro = setupIntro();
-      const chain = setupAbout();
-      const tariffs = setupPrices();
-      return () => {
-        tariffs.dispose();
-        chain.dispose();
-        resetIntro();
-      };
-    },
-  );
+  }
+
+  media.add("(prefers-reduced-motion: no-preference)", setupNavigation);
   media.add("(prefers-reduced-motion: reduce)", () => {
     gsap.set(phrases, { color: "var(--highlight-color)" });
   });
@@ -710,11 +1175,11 @@ export function setupAnimations(t) {
     "load",
     () => {
       // Resolve the incoming anchor before tracking the visible section.
-      if (!ScrollSmoother.get() && location.hash && !scrollY)
+      if (reduced.matches && location.hash && !scrollY)
         document
           .getElementById(location.hash.slice(1))
           ?.scrollIntoView({ behavior: "instant" });
-      // Read positions after ScrollSmoother and pinned sections have rendered.
+      // Read positions after pinned sections have rendered.
       const afterRender = () => requestAnimationFrame(syncSectionHash);
       ScrollTrigger.create({
         start: 0,
@@ -727,8 +1192,8 @@ export function setupAnimations(t) {
   );
 
   const previewRadius = 5;
-  let position = 0,
-    destination = 0,
+  const carousel = { position: 0 };
+  let destination = 0,
     animation,
     drag;
   let coasting = false;
@@ -742,9 +1207,9 @@ export function setupAnimations(t) {
     return wrap(delta + half) - half;
   }
   function update() {
-    current = wrap(Math.round(position));
+    current = wrap(Math.round(carousel.position));
     for (const [i, thumb] of Array.from(strip.children).entries()) {
-      const distance = offsetFromCenter(i - position);
+      const distance = offsetFromCenter(i - carousel.position);
       thumb.style.setProperty("--distance", distance);
       if (thumb.getAttribute("aria-current") !== String(i === current)) {
         thumb.tabIndex = i === current ? 0 : -1;
@@ -755,24 +1220,32 @@ export function setupAnimations(t) {
     }
   }
   let pendingPreview;
+  function stopMove() {
+    animation?.kill();
+    animation = null;
+    coasting = false;
+  }
   function move(target, inertial = false) {
     pendingPreview = null;
     collapsePhotos();
-    cancelAnimationFrame(animation);
-    coasting = inertial;
+    stopMove();
     destination = target;
-    function tick() {
-      const delta = destination - position;
-      if (reduced.matches || Math.abs(delta) < 0.005) {
-        position = destination;
-        coasting = false;
-      } else {
-        position += delta * 0.17;
-        animation = requestAnimationFrame(tick);
-      }
+    if (reduced.matches || Math.abs(destination - carousel.position) < 0.005) {
+      carousel.position = destination;
       update();
+      return;
     }
-    tick();
+    coasting = inertial;
+    animation = gsap.to(carousel, {
+      position: destination,
+      duration: 0.5,
+      ease: "expo.out",
+      onUpdate: update,
+      onComplete() {
+        animation = null;
+        coasting = false;
+      },
+    });
   }
   let openedSlot = 0;
   let closing = false;
@@ -921,7 +1394,10 @@ export function setupAnimations(t) {
     transition.outgoing.remove();
     transition = null;
   }
-  reduced.addEventListener("change", finishTransition);
+  reduced.addEventListener("change", () => {
+    finishTransition();
+    if (reduced.matches) animation?.progress(1);
+  });
 
   let expandedPhoto;
   function collapsePhotos() {
@@ -1035,11 +1511,15 @@ export function setupAnimations(t) {
         const index = slot % collection.length;
         const file = collection[index];
         const thumb = document.createElement("button");
+        thumb.className =
+          "absolute left-1/2 top-1/2 aspect-3/4 w-[31vw] md:w-[13vw] [@media(hover:hover)]:[&.expanded]:z-2 [&.pointer-return]:focus:outline-none [&.pointer-return]:focus:shadow-none";
         thumb.setAttribute(
           "aria-label",
           label + ", " + t("home.gallery.frame") + " " + (index + 1),
         );
         const slide = document.createElement("span");
+        slide.className =
+          "pointer-events-none block size-full transition-[transform] duration-440 ease-[cubic-bezier(0.2,0.75,0.25,1)] [&_img]:object-[50%_30%]";
         slide.append(picture(file, "(max-width:768px) 49vw, 22vw", true));
         thumb.append(slide);
         thumb.onclick = async (event) => {
@@ -1057,7 +1537,6 @@ export function setupAnimations(t) {
           pendingPreview = null;
           openedByKeyboard = event.detail === 0;
           renderFrame(slot);
-          ScrollSmoother.get()?.paused(true);
           dialog.showModal();
           if (preview.naturalWidth) zoom(thumb, false, preview);
           collapsePhotos();
@@ -1065,7 +1544,7 @@ export function setupAnimations(t) {
         return thumb;
       }),
     );
-    position = 0;
+    carousel.position = 0;
     move(0);
     if (outgoing) animateGenre(outgoing);
   }
@@ -1075,8 +1554,8 @@ export function setupAnimations(t) {
   async function closeFrame() {
     if (closing) return;
     closing = true;
-    cancelAnimationFrame(animation);
-    position = destination;
+    stopMove();
+    carousel.position = destination;
     update();
     const target = strip.children[openedSlot];
     for (const motion of target.getAnimations({ subtree: true }))
@@ -1092,7 +1571,6 @@ export function setupAnimations(t) {
     }
     target.style.visibility = "";
     dialog.close();
-    ScrollSmoother.get()?.paused(false);
     lightbox.replaceChildren();
     target.focus({ preventScroll: true });
     closing = false;
@@ -1129,8 +1607,7 @@ export function setupAnimations(t) {
       if (surface === strip) {
         suppressPhotoClick = coasting;
         if (coasting) {
-          cancelAnimationFrame(animation);
-          coasting = false;
+          stopMove();
           surface.setPointerCapture(e.pointerId);
         }
       }
@@ -1139,7 +1616,7 @@ export function setupAnimations(t) {
         y: e.clientY,
         last: e.clientX,
         time: e.timeStamp,
-        origin: position,
+        origin: carousel.position,
         velocity: 0,
         moved: false,
       };
@@ -1152,7 +1629,7 @@ export function setupAnimations(t) {
       if (!drag.moved) {
         surface.setPointerCapture(e.pointerId);
         collapsePhotos();
-        cancelAnimationFrame(animation);
+        stopMove();
         drag.moved = true;
       }
       const stride = strip.children[current].offsetWidth;
@@ -1161,7 +1638,7 @@ export function setupAnimations(t) {
       drag.time = e.timeStamp;
       drag.last = e.clientX;
       if (!dialog.open) {
-        position = drag.origin + dx / stride;
+        carousel.position = drag.origin + dx / stride;
         update();
       }
     };
@@ -1176,7 +1653,7 @@ export function setupAnimations(t) {
         } else
           move(
             Math.round(
-              position +
+              carousel.position +
                 (e.timeStamp - drag.time < 90
                   ? Math.max(-3, Math.min(3, drag.velocity * 165))
                   : 0),
@@ -1184,13 +1661,14 @@ export function setupAnimations(t) {
             true,
           );
       } else if (surface === strip && suppressPhotoClick)
-        move(Math.round(position));
+        move(Math.round(carousel.position));
       drag = null;
     };
     surface.onpointercancel = () => {
       drag = null;
-      move(Math.round(position));
+      move(Math.round(carousel.position));
     };
   }
   selectGenre(genres[0]);
+  return revealPage(reduced, titles, scenes);
 }

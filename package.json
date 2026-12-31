@@ -1,6 +1,6 @@
 {
   "name": "ona-ne-anna",
-  "version": "0.12.3",
+  "version": "0.20.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -33,7 +33,6 @@
     "npm": "11.x"
   },
   "dependencies": {
-    "fitty": "^2.4.3",
     "gsap": "^3.15.1",
     "three": "^0.188.0",
     "vanilla-tilt": "^1.8.1",

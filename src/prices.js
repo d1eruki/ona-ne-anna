@@ -159,18 +159,18 @@ function printTariff(hanger, item, patterned) {
   ctx.textBaseline = "middle";
   const [duration, retouch, cost] = item.children;
   const family = getComputedStyle(item).fontFamily;
-  function line(text, y, weight, size) {
-    ctx.font = weight + " " + size + "px " + family;
+  function line(text, y, size) {
+    ctx.font = size + "px " + family;
     ctx.fillText(text.trim(), 384, y, 710);
   }
-  line(duration.textContent, 240, 750, 155);
+  line(duration.textContent, 240, 155);
   const caption = retouch.textContent.trim();
   const split = caption.lastIndexOf(" в ");
   if (split > 0) {
-    line(caption.slice(0, split), 480, 550, 110);
-    line(caption.slice(split + 1), 605, 550, 110);
-  } else line(caption, 540, 550, 110);
-  line(cost.textContent, 970, 850, 158);
+    line(caption.slice(0, split), 480, 110);
+    line(caption.slice(split + 1), 605, 110);
+  } else line(caption, 540, 110);
+  line(cost.textContent, 970, 158);
   const map = new CanvasTexture(paper);
   map.colorSpace = SRGBColorSpace;
   const print = new Mesh(
@@ -197,6 +197,7 @@ function suspend(
   const pendulums = hangers.map((mesh) => {
     // Rotate in the screen plane around the hook before applying its original yaw.
     mesh.rotation.reorder("ZXY");
+    if (mesh.userData.tariff !== 2) mesh.rotation.y *= -1;
     return {
       mesh,
       x: 0,
@@ -226,13 +227,13 @@ function suspend(
     mesh.position.x = curve * Math.asinh(along / curve);
     mesh.position.y = y + Math.hypot(curve, along) - curve;
   }
-  function layout(headroom, spacing, desktop) {
+  function layout(headroom, spacing, shift) {
     const rise = camera.top - headroom - low - 0.16;
     // Sample the catenary by arc length, including the moving ends.
     curve = Math.max(17, camera.right ** 2 / (2 * rise) + rise / 6);
     // Anchor the load to the same links as the hooks, even after a resize.
-    const hookStep = desktop ? spacing : curve * Math.sinh(spacing / curve);
-    pendulums.forEach((p, i) => (p.x = (i - 1) * hookStep));
+    const hookStep = shift ? spacing : curve * Math.sinh(spacing / curve);
+    pendulums.forEach((p, i) => (p.x = shift + (i - 1) * hookStep));
     chain.forEach((link, i) => {
       link.weights = pendulums.map((p) => {
         const distance = Math.abs(p.x - (i - middle) * pitch) / 1.55;
@@ -491,6 +492,7 @@ function suspend(
 
 export async function mountPrices(stage, motion) {
   const items = [...stage.querySelectorAll("li")];
+  const content = stage.parentElement.querySelector(".price-copy");
   const [{ root: modelRoot, links, silver, pitch }] = await Promise.all([
     loadChain(),
     document.fonts.ready,
@@ -507,6 +509,8 @@ export async function mountPrices(stage, motion) {
   }
   const renderer = new WebGLRenderer({ alpha: true, antialias: true });
   const canvas = renderer.domElement;
+  canvas.className =
+    "absolute left-0 top-0 h-full w-[var(--chain-width,100%)] drop-shadow-[0_0.45rem_0.45rem_var(--color-decor)]";
   canvas.setAttribute("aria-hidden", "true");
   const studio = new RoomEnvironment();
   const generator = new PMREMGenerator(renderer);
@@ -522,14 +526,15 @@ export async function mountPrices(stage, motion) {
   const camera = new OrthographicCamera(-3, 3, 4.08, 1.12, 0.1, 10);
   camera.position.z = 5;
   const span = camera.top - camera.bottom;
-  const largeScreen = matchMedia("(width >= 64rem) and (height > 48rem)");
   const originalSpacing = hangers[2].position.x - hangers[1].position.x;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const render = () => renderer.render(scene, camera);
   const tagBottom = new Box3().setFromObject(hangers[1]).min.y;
   let suspension;
   function draw() {
-    const headroom = parseFloat(getComputedStyle(stage).paddingTop);
+    const style = getComputedStyle(stage);
+    const headroom = parseFloat(style.paddingTop);
+    const tagSpacing = parseFloat(style.getPropertyValue("--tag-spacing"));
     const height = stage.clientHeight - headroom;
     const viewport = stage.clientWidth;
     if (!height || !viewport) return;
@@ -537,13 +542,23 @@ export async function mountPrices(stage, motion) {
       viewport < 768 &&
       !matchMedia("(orientation: landscape) and (height <= 36rem)").matches;
     controls.hidden = !mobile;
-    const desktop = largeScreen.matches;
-    const spacing = desktop ? 5 * pitch : originalSpacing;
-    const unit =
-      Math.min(
-        (height / span) * (desktop ? 1.245 : 1),
-        mobile ? Math.min(190, viewport / spacing) : viewport / (3 * spacing),
-      ) * (desktop ? 0.9 : 1);
+    const spacing = tagSpacing ? 5 * pitch : originalSpacing;
+    const contentWidth = content.clientWidth;
+    const stageTop = 4.32;
+    const unit = tagSpacing
+      ? Math.min(
+          (contentWidth * tagSpacing) / spacing,
+          height / (stageTop - tagBottom + 0.16),
+        )
+      : Math.min(
+          height / span,
+          mobile ? Math.min(190, viewport / spacing) : viewport / (3 * spacing),
+        );
+    // Move the hooks by whole links so they stay attached to the chain.
+    const shift = tagSpacing
+      ? Math.round((contentWidth * 0.25) / (pitch * unit)) * pitch
+      : 0;
+    stage.style.setProperty("--tag-offset", shift * unit + "px");
     const width = mobile ? viewport + 2 * spacing * unit : viewport;
     stage.style.setProperty("--chain-width", width + "px");
     stage.style.setProperty(
@@ -553,7 +568,9 @@ export async function mountPrices(stage, motion) {
     camera.right = width / (2 * unit);
     camera.left = -camera.right;
     // Keep room below the hooks for the landing bounce at the tighter framing.
-    camera.bottom = desktop ? tagBottom - 0.16 : 2.6 - height / (2 * unit);
+    camera.bottom = tagSpacing
+      ? stageTop - height / unit
+      : 2.6 - height / (2 * unit);
     camera.top = camera.bottom + (height + headroom) / unit;
     camera.updateProjectionMatrix();
     stage.style.setProperty(
@@ -566,7 +583,7 @@ export async function mountPrices(stage, motion) {
       Math.round((height + headroom) * ratio),
       false,
     );
-    suspension.layout(headroom / unit, spacing, desktop);
+    suspension.layout(headroom / unit, spacing, shift);
   }
   const observer = new ResizeObserver(draw);
   function fallback() {
@@ -578,10 +595,13 @@ export async function mountPrices(stage, motion) {
     controls.remove();
   }
   const controls = document.createElement("div");
-  controls.className = "price-options";
+  controls.className =
+    "price-options mx-auto flex w-fit shrink-0 items-center justify-center gap-2 max-md:-mt-[3dvh]";
   items.forEach((item) => {
     const button = document.createElement("button");
     button.type = "button";
+    button.className =
+      "rounded-full border border-muted px-3 py-2 text-caption engaged:border-ink short-landscape:py-1.5";
     button.textContent = item.firstElementChild.textContent;
     button.onclick = () =>
       stage.scrollTo({
@@ -607,6 +627,7 @@ export async function mountPrices(stage, motion) {
     );
     draw();
     observer.observe(stage);
+    observer.observe(content);
   } catch (error) {
     fallback();
     throw error;

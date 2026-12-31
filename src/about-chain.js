@@ -19,6 +19,8 @@ export async function mountAboutChain(section, motion, signal) {
   const scene = new Scene();
   const renderer = new WebGLRenderer({ alpha: true, antialias: true });
   const canvas = renderer.domElement;
+  canvas.className =
+    "pointer-events-none absolute -z-1 top-0 left-1/2 h-full w-screen -translate-x-1/2";
   canvas.setAttribute("aria-hidden", "true");
   section.prepend(canvas);
   const camera = new OrthographicCamera(0, 1, 0, -1, 0.1, 1000);
@@ -36,7 +38,6 @@ export async function mountAboutChain(section, motion, signal) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const mobile = section.clientWidth < 768;
-    const bottom = portrait.offsetTop + portrait.offsetHeight;
     step = Math.min(width * (mobile ? 0.085 : 0.042), height * 0.078);
     const scale = step / pitch;
     const right =
@@ -44,9 +45,11 @@ export async function mountAboutChain(section, motion, signal) {
       section.clientWidth / 2 +
       portrait.offsetLeft +
       portrait.offsetWidth;
-    curve.v0.set(Math.min(width - step * 2, right + step * 4), step * 1.3, 0);
-    curve.v1.set(right - step * (mobile ? 1 : 3), -portrait.offsetTop, 0);
-    curve.v2.set(right * 0.56, -bottom, 0);
+    const bottom = portrait.offsetTop + portrait.offsetHeight;
+    const anchor = right - step * 1.5;
+    curve.v0.set(anchor + step, step * 1.3, 0);
+    curve.v1.set(anchor - step * (mobile ? 1 : 3), -portrait.offsetTop, 0);
+    curve.v2.set(anchor * 0.56, -bottom, 0);
     curve.v3.set(
       -step * 1.3,
       -Math.min(height - step * 0.7, bottom + step * 1.4),

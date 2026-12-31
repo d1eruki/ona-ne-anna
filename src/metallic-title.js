@@ -1,4 +1,3 @@
-import fitty from "fitty";
 import { onSilverChange, pointer, silverShader } from "./silver.js";
 import {
   DataTexture,
@@ -81,6 +80,11 @@ function makeRelief(title, lines) {
     ctx.strokeText(line, 0, baseline + i * lineHeight);
     ctx.fillText(line, 0, baseline + i * lineHeight);
   });
+  return { map: reliefMap(ctx), padding, side };
+}
+
+function reliefMap(ctx) {
+  const { width, height } = ctx.canvas;
   const pixels = ctx.getImageData(0, 0, width, height).data;
   const distance = new Float32Array(width * height);
 
@@ -132,7 +136,7 @@ function makeRelief(title, lines) {
   map.flipY = true;
   map.magFilter = map.minFilter = LinearFilter;
   map.needsUpdate = true;
-  return { map, padding, side };
+  return map;
 }
 
 function titleSilver() {
@@ -174,12 +178,6 @@ export async function mountTitles(titles, reduced) {
     style.fontSize + " " + style.fontFamily,
     Array.from(titles, (t) => t.textContent).join(""),
   );
-  // The renderer adds and removes canvases without changing the text.
-  fitty("[data-fit-title]", {
-    multiLine: false,
-    maxSize: Infinity,
-    observeMutations: false,
-  });
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", { alpha: true });
   if (!context) return;
@@ -199,6 +197,8 @@ export async function mountTitles(titles, reduced) {
     if (!lines.length || !title.offsetWidth || !title.offsetHeight) return;
     const { map, padding, side } = makeRelief(title, lines);
     const output = document.createElement("canvas");
+    output.className =
+      "pointer-events-none absolute -top-(--bleed-y) -left-(--bleed-x) w-[calc(100%+2*var(--bleed-x))] h-[calc(100%+2*var(--bleed-y))]";
     output.setAttribute("aria-hidden", "true");
     output.style.setProperty("--bleed-x", side + "px");
     output.style.setProperty("--bleed-y", padding + "px");
@@ -220,6 +220,11 @@ export async function mountTitles(titles, reduced) {
     const output = outputs.get(title) ?? prepare(title);
     if (!output) return;
     const { map, ctx } = output;
+    renderRelief(map, ctx);
+    if (!ctx.canvas.isConnected && !context.isContextLost())
+      title.append(ctx.canvas);
+  }
+  function renderRelief(map, ctx) {
     const { width, height } = ctx.canvas;
     if (canvas.width < width || canvas.height < height)
       renderer.setSize(
@@ -242,8 +247,22 @@ export async function mountTitles(titles, reduced) {
       width,
       height,
     );
-    if (!ctx.canvas.isConnected && !context.isContextLost())
-      title.append(ctx.canvas);
+  }
+  function paintLogo(output, path) {
+    if (context.isContextLost()) return false;
+    const ctx = output.getContext("2d");
+    const box = path.ownerSVGElement.viewBox.baseVal;
+    ctx.save();
+    ctx.scale(output.width / box.width, output.height / box.height);
+    ctx.fill(new Path2D(path.getAttribute("d")));
+    ctx.restore();
+    const map = reliefMap(ctx);
+    try {
+      renderRelief(map, ctx);
+      return !context.isContextLost();
+    } finally {
+      map.dispose();
+    }
   }
   function release(title) {
     const output = outputs.get(title);
@@ -291,4 +310,11 @@ export async function mountTitles(titles, reduced) {
     },
     { once: true },
   );
+  // The initial anchor may change before the intersection observer runs.
+  return {
+    paintLogo,
+    paintTitle(title) {
+      if (!context.isContextLost() && !outputs.has(title)) paint(title);
+    },
+  };
 }

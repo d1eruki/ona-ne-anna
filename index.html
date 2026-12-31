@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="ru">
+<html
+  lang="ru"
+  class="scheme-light [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,9 +14,20 @@
     <meta property="og:description" content="{{socialDescription}}" />
     <meta name="description" content="{{description}}" />
     <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
+    <script>
+      // Fail open even if the application module never starts.
+      document.documentElement.setAttribute("data-loading", "");
+      setTimeout(
+        () => document.documentElement.removeAttribute("data-loading"),
+        10000,
+      );
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
     <script type="module" src="/src/main.js"></script>
   </head>
-  <body class="bg-white text-ink font-sans">
+  <body
+    class="bg-white text-ink font-serif italic has-[dialog[open]]:overflow-hidden"
+  >
     <div id="app"><!--app-html--></div>
   </body>
 </html>
